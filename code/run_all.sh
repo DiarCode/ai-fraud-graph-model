@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reproduce the corrected experiments. Run from the revision directory.
+# Reproduce the corrected experiments. Run from the code directory.
 set -euo pipefail
 
 PY="uv run --with pandas --with numpy --with scikit-learn --with lightgbm --with networkx --with scipy --with torch --with matplotlib python3"
