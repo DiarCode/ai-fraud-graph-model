@@ -33,7 +33,7 @@ Figure~\ref{fig:leakage} shows the decomposition per origin.
 \subsection{Graph utility on the synthetic testbed}
 \label{sec:results-utility-synth}
 
-Table~\ref{tab:synth-points} gives the point estimates and Table~\ref{tab:synth-boot} the paired bootstrap contrasts. The raw arm leads on the mean. The causal graph arm is 0.001 AP below the history arm, and the degree-only arm is 0.0004 AP above it. The seed spread is at most 0.005 AP across the three seeds, so the arm ordering is stable but the differences are small. The graph arm is 0.0032 AP below raw on the mean; the per-origin mean AP differences are 0.0041, 0.0043, and 0.0013 AP. Recall at the fixed budget is flat: the mean is 0.287 for every arm, and the budget is about 410 alerts against 1,389 to 1,441 test frauds. Precision is 0.990 to 1.000 for every arm, so the alert list is nearly pure fraud.
+Table~\ref{tab:synth-points} gives the point estimates and Table~\ref{tab:synth-boot} the paired bootstrap contrasts. The raw arm leads on the mean. The causal graph arm is 0.001 AP below the history arm, and the degree-only arm is 0.0004 AP above it. The seed spread is at most 0.005 AP across the three seeds, so the arm ordering is stable but the differences are small. The graph arm is 0.0032 AP below raw on the mean; the per-origin paired points are 0.0041, 0.0042, and 0.0013 AP. Recall at the fixed budget is flat: the mean is 0.287 for every arm, and the budget is about 410 alerts against 1,389 to 1,441 test frauds. Precision is 0.990 to 1.000 for every arm, so the alert list is nearly pure fraud.
 
 \begin{table}[t]
 \centering
@@ -47,7 +47,7 @@ Table~\ref{tab:synth-points} gives the point estimates and Table~\ref{tab:synth-
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2pt}
-\caption{Two-level paired bootstrap contrasts on the synthetic testbed, 200 replicates that resample three seeds and 7-day blocks. B0 raw, B1 history, B2 graph, B3 rewired, B5 degree. The point estimate is the mean of the three per-seed differences; the interval includes seed and block variation. Per-seed AP ranges are reported in Table~\ref{tab:synth-points}. Cells are $\Delta$AP [95\% CI] and $\Delta$recall@0.5\% [95\% CI].}
+\caption{Two-level paired bootstrap contrasts on the synthetic testbed, 200 replicates that resample three seeds and 7-day blocks. B0 raw, B1 history, B2 graph, B3 rewired, B5 degree. The point estimate is the mean of the three per-seed differences; the interval includes seed and block variation. A 95 percent interval for the mean need not cover an individual seed; the released CSV records the per-seed values. Per-seed AP ranges are reported in Table~\ref{tab:synth-points}. Cells are $\Delta$AP [95\% CI] and $\Delta$recall@0.5\% [95\% CI].}
 \label{tab:synth-boot}
 \input{tables/tab_synth_boot}
 \end{table}
