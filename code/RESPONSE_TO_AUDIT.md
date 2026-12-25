@@ -35,7 +35,7 @@ Evidence: `results/`, `decisions.tsv`, `verify_revision.py`, `../manuscript_v2/`
 | I27 | Low | CSV retention columns named jaccard | **Fixed for the revision results.** New CSVs use `retention_*` or `retention`. | `results/` |
 | I28 | Low | Small figure fonts / color cues | **Improved.** Fonts and label rotations; figures regenerated. | `manuscript_v2/figures/` |
 | I29 | Low-Medium | Length/table density | **Reduced.** 15 tables, 6 figures, 46 pages; secondary material removed. | `main.pdf` |
-| I30 | Low | Elliptic 94/71 feature mapping unverified | **Open low item.** Documented as the first 94 columns; official mapping not independently verified. | `05_experiments.tex`; `08_limitations.tex` |
+| I30 | Low | Elliptic 94/71 feature mapping unverified | **Disclosed low item.** The utility local-only arm uses the first 94 columns; the refresh encoder uses the full published set, and the feature-construction caveat is stated. The official mapping is not independently verified. | `05_experiments.tex`; `08_limitations.tex` |
 | I31 | Low | hong2026glas issue-year discrepancy | **Open low item.** DOI resolves; year follows the online record. | `refs.bib` |
 | I32 | Low-Medium | Title generalizes | **Scoped in abstract.** The abstract says "in these testbeds"; the title is retained. | `main.tex` |
 | I33 | Medium | Data licences not independently verified | **Open external item.** The paper tells users to verify; do not redistribute raw data. | `statements.tex`; `data/README.md` |
