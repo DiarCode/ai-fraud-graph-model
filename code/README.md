@@ -32,7 +32,7 @@ code/
   paysim_v2_sensitivity.py   matured-degree and seed sensitivity
   exp4_calibration_v2.py     calibration/cost on the corrected scores
   verify_revision.py         deterministic checks over the result files
-  results/                   corrected result CSVs and score files
+  results/                   corrected result CSVs; large score caches are regenerated
   figures/                   revised figure scripts and PDFs
   legacy/                    original PaySim and AMLworld scripts for provenance
   decisions.tsv              audit trail

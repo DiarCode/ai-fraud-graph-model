@@ -9,7 +9,7 @@ The revision reads four corpora. Raw data are **not** redistributed in this repo
 | AMLworld HI-Small | `analysis/impl/data/amlworld/HI-Small_Trans.csv` | 5,078,345 rows; 5,177 positives (0.1019%); 18 calendar days | Original: https://github.com/IBM/AML-Data ; mirror used: https://huggingface.co/datasets/OsamaMIT/IBM-AML-HI | Not redistributed |
 | PaySim | `analysis/impl/data/paysim/paysim.csv` | 6,362,620 rows; 8,213 frauds (0.1291%); 743 steps | Public copy: https://www.kaggle.com/datasets/mtalaltariq/paysim-data | Not redistributed |
 
-Set `PIT_DATA_ROOT` to the folder that contains both `code_and_dataset/` and `analysis/impl/data/`. The default is the project root, one level above `revision/`.
+Set `PIT_DATA_ROOT` to the folder that contains both `code_and_dataset/` and `analysis/impl/data/`. The default is the parent folder of the code directory.
 
 ## Licence position
 
@@ -18,7 +18,7 @@ The authors did **not** independently verify the licence terms of Elliptic, PayS
 ## Checks after download
 
 ```
-cd revision
+cd code
 uv run --with pandas --with numpy python3 - <<'PY'
 import pandas as pd
 print(len(pd.read_csv("code_and_dataset/dataset/transactions.csv")))

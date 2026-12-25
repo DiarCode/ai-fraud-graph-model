@@ -56,7 +56,7 @@ The paper is a Q2 empirical study. It does not introduce a new graph architectur
 │   ├── make_tables.py           generates every manuscript table
 │   ├── make_figures.py          generates every manuscript figure
 │   ├── verify_revision.py       46 deterministic checks
-│   ├── results/                 result CSVs, scores, verification summary
+│   ├── results/                 result CSVs and verification summary; large score caches are regenerated
 │   ├── legacy/                  original PaySim and AMLworld scripts
 │   ├── data/                    data manifest and public sources
 │   ├── decisions.tsv            decision trail
