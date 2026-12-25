@@ -1,0 +1,96 @@
+\section{Related Work}
+\label{sec:related}
+
+This section reviews point-in-time evaluation and leakage, tabular baselines, graph fraud detection, temporal adaptation, backward-compatible representation learning, delayed labels, and datasets. Table~\ref{tab:related} compares the closest lines of work.
+
+\subsection{Point-in-Time Evaluation and Leakage}
+\label{sec:rw-leakage}
+
+Fraud detection is a rare-event ranking problem, so evaluation is prevalence-sensitive. The precision-recall curve is more informative than the ROC curve when the positive class is rare, and the two curves can order models differently \cite{saito2015pr,davis2006pr}. A deployed threshold follows from a stated cost matrix, not a generic F1 optimum \cite{elkan2001cost}, and probabilities that drive decisions require calibration checks \cite{vanCalster2019calibration}. Comparisons over several datasets need paired tests, not a table of point estimates \cite{demsar2006statistical}. Single runs understate variance because data sampling and seed choice can change rankings \cite{bouthillier2021variance}, and simulation studies should follow a structured design with reported Monte Carlo error \cite{morris2019simulation}.
+
+Leakage is the main threat to these evaluations. Kapoor and Narayanan catalogue leakage types that include preprocessing before the split, feature selection on pooled data, and non-independent examples \cite{kapoor2023leakage}. In credit-card fraud, Hayat and Magnier show that leaky resampling lets a small network reach 99.9 percent recall, while corrected pipelines fall to an F1 of 0.63 to 0.83 \cite{hayat2025leakage}. Elbadraoui et al. propose a leakage-controlled chronological benchmark for unsupervised card-fraud detection and show that evaluation design alone can reverse rankings on PaySim \cite{elbadraoui2026benchmark}. Ma\v{s}kov\'a and \v{S}m\'idl show that inconsistent sequence and label construction, including the treatment of delayed labels, makes sequential fraud methods difficult to compare \cite{maskova2026protocol}.
+
+Graph data add channels that tabular audits do not cover. Node features can encode account labels, edges can be built from label-correlated risk scores, and neighbour aggregates can include labels that were unavailable at scoring time. \v{S}af\'a\v{r} et al. document feature-construction and split problems in Elliptic that change reported performance \cite{safar2026elliptic}. Khaleghpour and McKinney compute causal variants of degree, PageRank, HITS, k-core, and reachability on Elliptic using only edges observed up to each time step \cite{khaleghpour2026leakagesafe}. Their work establishes label-free structural features as a viable alternative when label propagation is unavailable.
+
+The point-in-time requirement has recently been formalised. Guo et al. propose a label-safe temporal graph attention model with chronological splits, training-only transformations, prediction-time message passing, label exclusion from graph construction, and validation-only threshold selection; stress tests show that relaxing these constraints inflates F1 and AP \cite{guo2026lstgat}. Wang et al. distinguish query time from availability time and audit the Temporal Graph Benchmark, finding that none of the four node-affinity datasets is point-in-time correct \cite{wang2026tgbaudit}. Nayebi Kerdabadi et al. use a time-respecting directed session graph with latency-aware label propagation that uses only labels available at scoring time in an account-takeover setting \cite{kerdabadi2025atlas}. BRIGHT and Spade address the engineering side of the same problem: message passing must not use future edges, and graph maintenance must keep up with a live stream \cite{lu2022bright,jiang2022spade}.
+
+The protocol in this paper applies these ideas to a frozen decision head and a pending cohort. The protocol itself is not new. The contribution is the interface test and the fair comparison of head and encoder updates under the same information set.
+
+\subsection{Tabular and Gradient-Boosted Baselines}
+\label{sec:rw-tabular}
+
+Tree ensembles remain the default to beat on tabular data. Grinsztajn et al. find that trees outperform neural networks on medium-sized tabular benchmarks and attribute part of the gap to the smoothness bias of neural models \cite{grinsztajn2022trees}. Shwartz-Ziv and Armon reach a similar conclusion and recommend boosted trees as a mandatory comparator \cite{shwartz2022tabular}. TabArena, a living benchmark, reports that gradient-boosted trees stay competitive and that tuning and ensembling explain more variance than family choice \cite{erickson2025tabarena}. Tabular foundation models improve prediction on small samples \cite{hollmann2025tabpfn}, but they do not replace a tuned boosted-tree model at the scale of a transaction stream.
+
+The same pattern appears in graph anomaly detection. GADBench evaluates 29 models on 10 datasets and finds that tree ensembles with simple neighbour aggregation outperform specialised graph neural networks on six of ten datasets \cite{tang2023gadbench}. A graph feature preprocessor that converts subgraphs into tabular features lets a boosted-tree model match or beat graph networks at lower cost \cite{blanusa2024graph}. A review of deep learning for card fraud lists imbalance, drift, and interpretability as open problems \cite{mienye2024review}, and recent fusion models combine sequence encoders with graph layers, graph oversampling, and attention fusion for transaction fraud \cite{shih2025fund,wei2025thgoafn}. These results set the comparator requirement: a graph claim needs a tuned boosted-tree model with causal neighbour features, a no-graph control, and the same tuning budget.
+
+\subsection{Graph Fraud and Heterophily}
+\label{sec:rw-graph}
+
+Supervised graph fraud detection has moved from neighbour filtering to spectral and class-aware message passing. CARE-GNN introduces camouflage-aware neighbour selection on YelpChi and Amazon \cite{dou2020caregnn}. PC-GNN addresses class imbalance with a pick-and-choose sampler \cite{liu2021pcgnn}. BWGNN uses beta-wavelet filters to capture high-frequency components that separate fraud from legitimate nodes, and releases the T-Finance and T-Social benchmarks \cite{tang2022bwgnn}. GHRN prunes high-frequency edges before aggregation \cite{gao2023ghrn}, and SEC-GFD combines mixed-frequency filtering with a label constraint \cite{xu2024secgfd}. PMP partitions message passing by class and reports strong results on the standard heterophilic benchmarks \cite{zhuo2024pmp}. On these benchmarks, AUC now sits around 0.90 to 0.98, and T-Social is close to saturation.
+
+Unsupervised alternatives exist. Inspection-L learns self-supervised node embeddings on Elliptic and reads them out with a supervised classifier \cite{lo2023inspection}. HUGE guides unsupervised fraud detection with a heterophily measure \cite{pan2025huge}. GAD-NR reconstructs neighbourhoods rather than links, exposing what link-reconstruction autoencoders miss \cite{roy2024gadnr}. ADA-GAD denoises anomalies during autoencoder training \cite{he2024adagad}, and AnomalyGFM casts anomaly detection as a zero- or few-shot graph foundation-model task \cite{qiao2025anomalygfm}. Cheng et al. list dynamics, scalability, and interpretability as open problems, and Qiao et al. list evaluation, complex graphs, open-set detection, and foundation models \cite{cheng2025review,qiao2025survey}. Both lines evaluate on a fixed graph, usually with edges from the whole observation period, and the refresh question is not posed. A topology study is the closest exception. Amiri and Jaf compare graph constructions and architectures with a feature-identical no-graph model, and the F1 advantage over a feature-identical MLP disappears on a sparse AML graph, although some ranking advantages remain \cite{amiri2026topology}.
+
+\subsection{Temporal, Continual, and Test-Time Adaptation}
+\label{sec:rw-temporal}
+
+Dynamic fraud methods add time to the graph. FiFrauD detects fraud in dynamic graph streams without labels \cite{khodabandehlou2024fifraud}. CaT-GNN applies causal temporal graph learning to card fraud \cite{duan2024catgnn}. TH-GCL and GTCT combine temporal and graph encoders through contrastive objectives \cite{wang2025thgcl,olaniyan2025gtct}. On the anti-money laundering (AML) side, Audit-HCL uses dynamic heterogeneous contrastive learning and reports gains when labels are scarce \cite{jiao2026audithcl}, and GT-ACGL studies continual learning under strategic adversarial drift \cite{fan2026gtacgl}. Liu et al. propose a selective learning method for temporal graph continual learning \cite{liu2025selective}. The drift literature supplies the vocabulary: covariate, prior, and conditional shift require different responses \cite{gama2014survey}, and combining supervised and unsupervised scores helps when past patterns do not cover new fraud \cite{carcillo2021combining}.
+
+Most of these methods adapt the model and the graph together and evaluate end-to-end accuracy after adaptation. That design answers whether a method can track a changing graph. It does not answer whether replacing a graph encoder preserves the scores of a supervised head trained before the replacement, which is the deployment question when labels arrive late and the head is frozen between retraining cycles.
+
+\subsection{Backward-Compatible Representation Learning}
+\label{sec:rw-compat}
+
+The representation problem is well studied outside fraud. Shen et al. introduce backward-compatible representation learning, in which an updated encoder remains usable with an existing gallery or consumer without re-encoding \cite{shen2020backward}. L2R adds a ranking-alignment objective for lifelong retrieval \cite{cai2023l2r}. QDC compensates query drift in continual retrieval \cite{goswami2025qdc}. HBCT uses hyperbolic entailment cones to constrain updated embeddings \cite{bui2025hbct}. Drift-Adapter maps new embeddings into an older space with an orthogonal Procrustes, low-rank affine, or residual map \cite{vejendla2025driftadapter}. The common lesson is that embedding drift breaks a frozen consumer, and an alignment map can restore compatibility.
+
+Graph autoencoders have the same rotational freedom. Klepper and von Luxburg show that the solution space of graph autoencoders is a subset of the solution space of a linear map, and that dot-product decoders are invariant to orthogonal transformations of the embedding \cite{klepper2022relating}. The orthogonal-invariance argument in this paper is therefore a known property. We use it as an acceptance test for a fraud refresh, and we measure the alert interface rather than a retrieval index. The diagnostic is not a new theory.
+
+\subsection{Delayed Labels and Concept Drift}
+\label{sec:rw-delay}
+
+Dal Pozzolo et al. study credit-card fraud with delayed supervised information and concept drift \cite{dalpozzolo2015delayed,dalpozzolo2018realistic}. They separate immediate feedback from delayed labels, model verification latency, and show that the treatment of delayed labels changes alert precision. The head-only update in this paper is a form of retraining on the labels that have matured, which that line of work already motivates. Our contribution is the controlled comparison with encoder refresh at the same information set, not a new adaptation algorithm.
+
+\subsection{Datasets and Simulators}
+\label{sec:rw-datasets}
+
+Elliptic remains the standard real graph for Bitcoin anti-money laundering: 203,769 nodes, 234,355 edges, and 49 time steps, with 4,545 illicit nodes among 46,564 labelled nodes \cite{weber2019elliptic}. Elliptic++ extends it with address and transaction views over roughly 822,000 addresses \cite{elmougy2023ellipticpp}. AMLworld provides agent-based synthetic AML data with exact labels from a calibrated generator \cite{altman2023amlworld}, and PaySim simulates mobile-money transactions at million scale \cite{lopezrojas2016paysim}. BAF supplies biased, imbalanced, and temporally shifted tabular data \cite{jesus2022baf}, while DGraph offers a large financial graph with 3.7 million nodes and 4.3 million edges \cite{huang2022dgraph}. For temporal graph learning, the Temporal Graph Benchmark standardises chronological splits and exposes edge reoccurrence \cite{huang2023tgb}. SynthAML shows that rankings learned on synthetic AML data can transfer while absolute performance falls, the correct template for validating a simulator \cite{jensen2023synthaml}. Deprez et al. caution that AML graph models need careful evaluation under imbalance and that synthetic benchmarks can be over-optimistic \cite{deprez2026network}. Together these sources define the disclosure standard applied in Section~\ref{sec:experiments}: generator provenance, prevalence, split dates, label delay, and no pooling of average precision across tasks.
+
+\subsection{Positioning}
+\label{sec:rw-positioning}
+
+Table~\ref{tab:related} places this study against the closest methods. The paper does not introduce a new graph architecture, a new point-in-time protocol, or a new compatibility theory. It makes four empirical contributions. First, a label-delay-aware protocol and a leakage decomposition for a graph pipeline, with the pending cohort as the test unit. Second, a cross-testbed utility map that compares causal graph statistics with a tuned boosted-tree baseline, a degree-preserving rewired graph, and a degree-only control, and that documents the same-step structure of the Elliptic transaction graph. Third, a point-in-time compatibility diagnostic that separates reconstruction quality from decision stability, with an orthogonal-rotation control and a Procrustes remedy. Fourth, a matched-information comparison of head and encoder updates under delayed labels, from which a head-first policy follows.
+
+The scope is bounded. The null utility result is conditional on sparse or censored graphs and on the tabular feature set. The Elliptic test is label-free; it does not test neighbour-label propagation because the delay makes that information unavailable. The compatibility result is demonstrated with a graph convolutional autoencoder and a linear head, not with every adapter in Section~\ref{sec:rw-temporal}. The policy is tested with simulated label delays and a recent pending cohort, not with observed production confirmation times. These limits define the claim: graph refresh is not the lever in these testbeds, and any refresh that is attempted needs a compatibility gate.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\caption{Comparison of representative lines of work. Protocol records leakage control and refresh handling. NR means not reported or not located. Sup.\ supervised; unsup.\ unsupervised; self-sup.\ self-supervised; feat.\ node features; adapt.\ adaptation; PIT point-in-time. PaySim is the cold-start stress test of this study.}
+\label{tab:related}
+\begin{tabular}{@{}p{0.17\linewidth}p{0.13\linewidth}p{0.14\linewidth}p{0.23\linewidth}p{0.23\linewidth}p{0.05\linewidth}@{}}
+\toprule
+Method & Modalities & Supervision & Data & Protocol & Code \\
+\midrule
+CARE-GNN \cite{dou2020caregnn} & Graph + feat. & Sup. & YelpChi, Amazon & none / static & Yes \\
+PC-GNN \cite{liu2021pcgnn} & Graph + feat. & Sup. & YelpChi, Amazon, Alipay & none / static & Yes \\
+BWGNN \cite{tang2022bwgnn} & Graph + feat. & Sup. & YelpChi, Amazon, T-Finance, T-Social & none / static & Yes \\
+PMP \cite{zhuo2024pmp} & Graph + feat. & Sup. & YelpChi, Amazon, T-Finance, T-Social & none / static & NR \\
+HUGE \cite{pan2025huge} & Graph + feat. & Unsup. & Six fraud graphs & none / static & NR \\
+Inspection-L \cite{lo2023inspection} & Graph + feat. & Self-sup. & Elliptic & none / train once & NR \\
+GAD-NR \cite{roy2024gadnr} & Graph + feat. & Unsup. & Six anomaly datasets & none / static & NR \\
+AnomalyGFM \cite{qiao2025anomalygfm} & Graph + feat. & Zero/few-shot & Eleven GAD datasets & none / static & NR \\
+FiFrauD \cite{khodabandehlou2024fifraud} & Graph stream & Unsup. & Five e-market streams & temporal order / streaming & NR \\
+Audit-HCL \cite{jiao2026audithcl} & Heterog.\ graph & Self-sup., labels & Elliptic, IBM AML & none / retrain & NR \\
+GT-ACGL \cite{fan2026gtacgl} & Temporal graph & Sup. & Elliptic temporal + 2 & none / continual & NR \\
+GCAL \cite{qiao2025gcal} & Graph + feat. & Domain adapt. & Evolving graphs & none / test-time & NR \\
+SLADE \cite{lee2024slade} & Edge stream & Self-sup. & Edge streams & temporal order / streaming & NR \\
+LS-TGAT \cite{guo2026lstgat} & Temporal graph & Sup. & Elliptic++, IEEE-CIS & PIT / label-safe & NR \\
+ATLAS \cite{kerdabadi2025atlas} & Directed session graph & Sup. & Account-takeover sessions & PIT / lagged labels & NR \\
+BRIGHT \cite{lu2022bright} & Graph + feat. & Sup. & E-commerce transactions & PIT / real-time & NR \\
+Spade \cite{jiang2022spade} & Evolving graph & Unsup. & Transaction streams & temporal / incremental & NR \\
+Shen et al.\ \cite{shen2020backward} & Embeddings & Sup. & Face retrieval & backward compatibility & NR \\
+Dal Pozzolo et al.\ \cite{dalpozzolo2015delayed} & Tabular & Sup. & Card transactions & delayed labels / retrain & NR \\
+This study & Graph stats + tabular & Head sup.; encoder label-free & Synthetic, Elliptic, PaySim, AMLworld & PIT; pending cohort; rewiring / gated refresh & Ours \\
+\bottomrule
+\end{tabular}
+\end{table}

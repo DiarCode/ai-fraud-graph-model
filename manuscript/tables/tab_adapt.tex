@@ -1,0 +1,15 @@
+\begin{tabular}{lccccccc}
+\toprule
+Mode & Mean AP & Min--max AP & Mean recall & Mean drift & Mean retention & Encoder s & Head s \\
+\midrule
+Frozen & 0.551 & 0.399--0.782 & 0.231 & 0.000 & 1.000 & 0.0 & 0.000 \\
+Graph-data update & 0.466 & 0.328--0.586 & 0.186 & 0.136 & 0.428 & 0.0 & 0.000 \\
+Naive refresh & 0.201 & 0.083--0.417 & 0.031 & 0.384 & 0.075 & 6.1 & 0.000 \\
+Warm refresh & 0.458 & 0.234--0.662 & 0.190 & 0.191 & 0.321 & 6.1 & 0.000 \\
+Naive + aligned & 0.427 & 0.229--0.595 & 0.170 & 0.185 & 0.303 & 0.0 & 0.000 \\
+Warm + aligned & 0.470 & 0.236--0.660 & 0.201 & 0.174 & 0.304 & 0.0 & 0.000 \\
+Classifier-only & 0.661 & 0.524--0.828 & 0.285 & 0.094 & 0.752 & 0.0 & 0.165 \\
+Full retrain & 0.612 & 0.383--0.787 & 0.251 & 0.182 & 0.379 & 6.1 & 0.125 \\
+Instant-label oracle & 0.773 & 0.566--0.922 & 0.300 & 0.189 & 0.346 & 6.1 & 0.157 \\
+\bottomrule
+\end{tabular}

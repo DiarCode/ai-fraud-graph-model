@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this artifact, cite the manuscript and the repository record."
+title: "Graph Refresh Is Not the Lever: Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection"
+authors:
+  - family-names: "Parasat"
+    given-names: "Zhappasbai"
+    affiliation: "Astana IT University, School of Artificial Intelligence and Data Science"
+date-released: "2026-12-25"
+version: "1.0.0"
+type: software
+abstract: "Corrected experiments, result tables, figures, and verification checks for a point-in-time study of graph utility, decision compatibility, and head-first adaptation under delayed fraud labels."

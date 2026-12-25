@@ -1,0 +1,232 @@
+\section{Results}
+\label{sec:results}
+
+This section reports the results in the order in which they constrain the claims. Section~\ref{sec:results-leakage} quantifies the leakage channel. Sections~\ref{sec:results-utility-synth} and~\ref{sec:results-elliptic} test whether causal graph statistics add decision value on the synthetic testbed and on Elliptic. Section~\ref{sec:results-paysim} reports the PaySim cold-start test, Section~\ref{sec:results-amlworld} the AMLworld pilot, Section~\ref{sec:results-compat} the compatibility test, Section~\ref{sec:results-adapt} the adaptation comparison, and Section~\ref{sec:results-calibration} calibration and cost. Section~\ref{sec:results-summary} answers the three research questions.
+
+We report average precision (AP), the area under the precision-recall curve, and recall at a fixed alert budget: the top 0.5 percent of scored transactions on the synthetic, AMLworld, and PaySim testbeds and the top 5 percent of scored nodes on Elliptic. One AP point equals 0.01 AP. Drift is the mean absolute change in the predicted probability on the same rows before and after a refresh, so zero means unchanged scores. Alert retention is the share of the frozen alert set that is also alerted after refresh, $|A_0\cap A_1|/|A_0|$. Synthetic comparisons use a paired 7-day moving-block bootstrap of 1,000 resamples with three seeds; the interval is computed on seed-averaged scores and the seed range is reported next to it. PaySim uses 24-step blocks with 200 resamples. No bootstrap is available for Elliptic, so those contrasts are descriptive. AP is comparable within a testbed only, and on Elliptic within an origin only, because prevalence differs across origins.
+
+\subsection{Leakage decomposition on the synthetic testbed}
+\label{sec:results-leakage}
+
+Table~\ref{tab:leakage} isolates two leakage channels. Reintroducing the label-derived profile fields raises mean AP from 0.863 to 0.952, a gain of 0.0885. The per-origin gains are 0.081, 0.085 and 0.100 AP. Full-period aggregates change mean AP by $-0.0002$, with per-origin deltas of $-0.0005$, $+0.0025$ and $-0.0026$, so the sign is not stable. Adding both channels yields 0.957, only 0.005 above the label channel alone. The operational metric does not follow the ranking metric. Recall at the fixed alert budget moves from 0.287 to 0.288, a change of 0.001. The leaky arms rank the whole score distribution better while leaving the composition of a fixed-size alert list nearly the same. This matches leakage-controlled fraud benchmarks \citep{hayat2025leakage}, where inflation appears in aggregate ranking metrics and is easy to miss in a thresholded decision metric.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Leakage decomposition on the synthetic testbed, mean over three test origins and three seeds. $\Delta$AP is relative to the clean causal feature set. Recall is at the fixed 0.5\% alert budget. The aggregate block is computed from the realized full-period transaction history.}
+\label{tab:leakage}
+\input{tables/tab_leakage}
+\end{table}
+
+Figure~\ref{fig:leakage} shows the decomposition per origin.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_leakage.pdf}
+\caption{Leakage decomposition on the synthetic testbed. Label-derived profile fields add 8.9 average-precision points; full-period aggregates add about zero. Recall at the fixed alert budget is almost unchanged.}
+\label{fig:leakage}
+\end{figure}
+
+\textbf{Finding.} The leakage channel is the label-derived account profile. It is worth about 8.9 AP points on a testbed with 1.7 percent fraud prevalence, and it is the field family that the original graph module carried as node attributes. Full-period aggregates are not a second channel of comparable size. Excluding the three label fields removes almost the entire inflation.
+
+\subsection{Graph utility on the synthetic testbed}
+\label{sec:results-utility-synth}
+
+Table~\ref{tab:synth-points} gives the point estimates and Table~\ref{tab:synth-boot} the paired bootstrap contrasts. The raw arm leads on the mean. The causal graph arm is 0.001 AP below the history arm, and the degree-only arm is 0.0004 AP above it. The seed spread is at most 0.005 AP across the three seeds, so the arm ordering is stable but the differences are small. The graph arm is 0.0032 AP below raw on the mean; the per-origin differences are 0.0041, 0.0043, and 0.0013 AP. Recall at the fixed budget is flat: the mean is 0.287 for every arm, and the budget is about 410 alerts against 1,389 to 1,441 test frauds. Precision is 0.990 to 1.000 for every arm, so the alert list is nearly pure fraud.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Graph utility on the synthetic testbed. Mean AP over three origins and three seeds, with mean recall at the 0.5\% alert budget and the AP range over the nine origin-seed cells. B0 is the raw feature baseline. Prevalence is 1.714\% in every test window.}
+\label{tab:synth-points}
+\input{tables/tab_synth_points}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Paired bootstrap contrasts on the synthetic testbed, 1,000 resamples of 7-day blocks with three seeds. B0 raw, B1 history, B2 graph, B3 rewired, B5 degree. The interval is computed on seed-averaged scores; per-seed AP ranges are reported in Table~\ref{tab:synth-points}. Cells are $\Delta$AP [95\% CI] and $\Delta$recall@0.5\% [95\% CI].}
+\label{tab:synth-boot}
+\input{tables/tab_synth_boot}
+\end{table}
+
+The paired intervals qualify the point ordering. The graph-minus-history interval includes zero at all three origins. The graph-minus-raw interval excludes zero at 2024-Q1, where the graph arm is about 0.004 AP below raw with an interval of $[-0.006,-0.001]$, and includes zero at the other two. The graph-minus-rewired interval excludes zero at 2023-Q3, where the rewired arm is 0.0025 AP below the real graph with an interval of $[-0.005,-0.000]$; the seed range at that origin reaches zero and the other origins include zero. The effect is 0.25 AP points and not consistent across origins. A degree-preserving rewiring therefore reproduces the effect of the real edge set within the seed spread. The graph columns do not recover the loss: the history block itself is below raw at every origin. The null is about the tested graph statistics, not about a topology effect.
+
+Two caveats bound the claim. The synthetic graph is weak by construction: the native edge set is sparse and the behavioural edges are a coarse co-occurrence proxy. The experiment is a controlled stress test of leakage control and decision compatibility, not a realistic test of relational fraud. A null result here constrains the graph statistics tested, not graphs in general.
+
+Figure~\ref{fig:utility} plots the synthetic paired intervals and the Elliptic structural arms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_utility.pdf}
+\caption{Graph utility. Panel A: paired synthetic contrasts with 95 percent moving-block intervals. Panel B: label-free structural arms on Elliptic, with min to max ranges over five origins and three seeds. Neither panel shows a consistent graph gain over the tabular parent.}
+\label{fig:utility}
+\end{figure}
+
+\textbf{Finding.} On the synthetic testbed the causal graph adds no reliable decision value. The graph arm is 0.32 AP points below raw on the mean, the rewired control is statistically indistinguishable from it, and the degree-only arm adds nothing over history. Recall at the fixed budget is unchanged.
+
+\subsection{Graph utility on Elliptic}
+\label{sec:results-elliptic}
+
+Table~\ref{tab:elliptic} reports six arms over five prequential origins and three seeds. The first result is a diagnostic. Every real edge connects two nodes in the same time step. With a two-step label delay, no neighbour of a node at time $t$ has a matured label at $t$, because every neighbour is also at time $t$. The one-hop and two-hop fraud-rate features from the earlier version are therefore identically zero for all 203,769 nodes. The revision records the zero coverage and does not use those features. The graph block is label-free: degree, PageRank, local clustering, and k-core on the same-step graph. The rewired control is a degree-preserving double-edge swap within each time step.
+
+The all-features baseline reaches a mean AP of 0.729. Adding the label-free structural block raises the mean to 0.745, a difference of 0.016 AP. The gain is not consistent across origins. It is positive in 8 of 15 seed-origin cells and concentrated at origin 30, where all three seeds improve. At origin 30 the all-features baseline is seed-unstable, with a range of 0.105 AP; the structural block stabilizes it at 0.975. The degree-only arm is below the baseline on the mean (0.723). The rewired control reaches 0.741, a difference of 0.004 AP from the real graph, and is at or above the real graph in 9 of 15 cells. The structural block beyond degree is positive in 12 of 15 cells, but the rewired graph matches it. The result is therefore consistent with a small regularization or feature-mix effect, not with a reproducible topology gain.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Label-free structural utility on Elliptic, mean over five prequential origins and three seeds. $\Delta$AP is relative to B0. No bootstrap interval is available for this testbed. B1--B4 is the real-minus-rewired contrast; B1--B5 is the structural-beyond-degree contrast.}
+\label{tab:elliptic}
+\input{tables/tab_elliptic}
+\end{table}
+
+The real graph beats the feature-only baseline at one origin out of five in the earlier neighbour-label version; that result is not used here because the features were constant. In the label-free version, the mean difference is positive but dominated by one origin. The local-only arm is below the all-feature baseline on the mean, and the local-plus-graph arm is lower still. The published Elliptic features have documented construction problems \citep{safar2026elliptic}; the local-only arm is the sensitivity check that removes the disputed aggregate features. It does not change the conclusion: the structural block does not produce a consistent gain.
+
+\textbf{Finding.} The Elliptic transaction graph cannot support neighbour-label statistics under the stated delay. A label-free structural block shows a small mean gain of 0.016 AP, concentrated at one origin with an unstable baseline, and a degree-preserving rewiring matches the observed graph. The paper therefore does not claim a reproducible topology effect on Elliptic.
+
+\subsection{Graph utility on PaySim}
+\label{sec:results-paysim}
+
+PaySim contains 6,362,620 transactions over 743 hourly steps, with 8,213 laundering transactions, a prevalence of 0.129 percent. We use four prequential origins at steps 200, 300, 400 and 500, a 24-step label delay and 48-step test blocks. Only 12.8 to 26.8 percent of test accounts appear in the prior account graph, and fewer than 0.2 percent of test transactions have both endpoints in it. This is a cold-start regime, and it is the regime in which neighbour-label features are most likely to fail.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{PaySim. Coverage is the share of unique test accounts that appear in the prior account graph. AP is reported for the raw baseline B0, the causal-history arm B1, the causal-graph arm B2 and the degree-only arm B5. Prevalence is 0.129\%. The graph rates use the original total-degree denominator; this attenuates the graph arm and makes the no-gain conclusion conservative.}
+\label{tab:paysim}
+\input{tables/tab_paysim}
+\end{table}
+
+The history arm improves AP at three origins and ties the raw arm at the third, where both reach 0.956. The pooled paired contrast against raw is $+0.492$ AP with a 95 percent interval of $[0.263, 0.719]$, from 200 resamples of 24-step blocks. The difference of the per-origin mean APs is $+0.266$. Pooled contrasts resample scored rows across origins; the mean differences use the per-origin AP values in Table~\ref{tab:paysim}. We report both because they answer different questions. Recall at the fixed budget is at or near its ceiling for the raw and history arms at the first three origins, so average precision carries the contrast.
+
+The full graph arm is below the history arm at every origin. Against raw, its pooled contrast is $-0.341$ AP with an interval of $[-0.602, 0.029]$, which includes zero, and its mean-AP difference is $-0.378$. Against history, its mean difference is $-0.645$ AP, with per-origin differences of $-0.265$, $-0.896$, $-0.709$ and $-0.710$. At the earliest origin the graph arm beats raw by $+0.406$ AP, but it remains 0.265 AP below history. It never substitutes for history; it only substitutes for raw features, and only at that origin.
+
+The degree-only arm is within 0.003 AP of the history arm at every origin: 0.953 against 0.956 at origin 300 and 0.975 against 0.978 at origin 500. It does not add value over history. The neighbour-label and PageRank columns add nothing or hurt. Coverage explains the asymmetry. Degree is available for every account, while neighbour labels are absent for the 73 to 87 percent of test accounts that are new.
+
+\textbf{Finding.} On PaySim, graph statistics do not beat a strong history baseline. The history arm gains 0.492 AP over raw, degree alone is within 0.003 AP of history and adds nothing over it, and the full graph arm loses 0.341 AP against raw in the pooled contrast and 0.645 AP against history in mean AP. The graph beats raw at the earliest origin but never beats history. A coverage-aware gate is needed before neighbour labels are used for new accounts.
+
+\subsection{AMLworld pilot}
+\label{sec:results-amlworld}
+
+Table~\ref{tab:amlworld} reports the HI-Small pilot at three origins, days 4, 6 and 8, with three-day test blocks. The result is inconclusive.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{AMLworld HI-Small pilot. AP, recall and precision at the 0.5\% alert budget, and the boosting iteration selected by validation AP. Prevalence is 0.0011 to 0.0012 at every origin.}
+\label{tab:amlworld}
+\input{tables/tab_amlworld}
+\end{table}
+
+AP lies between 0.002 and 0.009 against a prevalence of 0.0011 to 0.0012. The graph arm is first at the September 4 origin, 0.004 against 0.003, and last at September 6 and September 8. The history arm is first at the last two origins, 0.006 and 0.009, and last at the first. The ranking reverses across adjacent origins. Three of the nine fits stop at the first boosting iteration, all at the September 8 origin, and one stops at iteration 4; such a model carries almost no learned structure. Validation average precision is too noisy at this prevalence to select an iteration count.
+
+Recall at the budget points the other way at one origin. The graph arm has the highest recall at two of three origins, 0.020 and 0.063. At September 8 that recall comes with the lowest AP of the three arms, 0.003, so the arm that catches the most laundering in a 0.5 percent alert list ranks the full test block worst. Precision at the budget is 0.003 to 0.014.
+
+\textbf{Finding: inconclusive.} The pilot neither establishes nor refutes graph utility. Ten dense days of data yield three origins and few matured labels, AP is at the prevalence scale, the ranking reverses across origins, and four fits stop before the model has learned. A longer variant is required before this testbed can carry a claim.
+
+\subsection{Decision compatibility}
+\label{sec:results-compat}
+
+Table~\ref{tab:compat} reports the compatibility experiment on the pending cohort. The frozen pipeline was trained at $\tau-5$; the candidate encoders were trained at $\tau$. The test cohort is the pending set $\mathcal{P}_\tau$ with $t>\tau-2$ and $t\le\tau$. No test label enters any deployable training set. The frozen head reaches a mean AP of 0.551. A naive refresh drops it to 0.202 on the mean, with a range of 0.083 to 0.417, and cuts mean alert retention to 0.075. The naive refresh is below frozen in all 15 cells. Warm start preserves most of the interface, with a mean AP of 0.458 and retention of 0.321. Alignment on the naive refresh raises mean AP to 0.427 and retention to 0.304. Warm plus alignment reaches 0.470 and 0.304. Neither exceeds the frozen level on the mean, and warm start is the strongest single mitigation.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Decision compatibility on Elliptic, five origins and three seeds (15 cells). The test unit is the pending cohort; prevalence ranges from 0.081 to 0.243 across origins. Drift is the mean absolute change in predicted probability; retention is the share of the frozen alert set that is also alerted after refresh at the 5\% budget. The frozen AP is 0.551. Edge AP is the autoencoder reconstruction AP on the current graph.}
+\label{tab:compat}
+\input{tables/tab_compat}
+\end{table}
+
+Edge reconstruction is 0.976 for the frozen encoder and 0.971 for the refreshed encoder on the current graph. A random orthogonal rotation leaves edge reconstruction identical, at 0.976, while the frozen head drifts by 0.430 and retention falls to 0.023. Procrustes returns the drift to 0.000 and retention to 1.000. The orthogonal control isolates the mechanism. A reconstruction metric cannot detect the failure because the rotated and unrotated encoders are equivalent under the decoder. The property is known \cite{klepper2022relating}; the result shows that it bites on the fraud decision interface.
+
+The synthetic compatibility check is weaker. With label-derived features removed and account features standardized, the mean AP is near the 0.0395 account base rate, and the naive refresh does not separate on AP. The drift and retention still show the interface change, but the synthetic test does not resolve an AP ranking. The Elliptic test is the primary demonstration.
+
+Figure~\ref{fig:compat} shows AP, drift, and retention by mode.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_compat.pdf}
+\caption{Decision compatibility on the Elliptic pending cohort. Panel A: downstream AP with min to max ranges. Panel B: score drift and alert retention. Reconstruction stays at 0.96 to 0.98 while a naive refresh moves scores and alerts. Warm start and Procrustes mitigate the damage; neither exceeds the frozen head on the mean.}
+\label{fig:compat}
+\end{figure}
+
+\textbf{Finding.} A reconstruction AP of 0.96 to 0.98 coexists with a collapse of downstream AP and alert overlap. Naive refresh lowers Elliptic AP from 0.551 to 0.202 on the mean and alert retention from 1.000 to 0.075. Warm start is the strongest single mitigation. Procrustes recovers the drift that an orthogonal rotation induces exactly, which shows that reconstruction invariance does not imply decision compatibility.
+
+\subsection{Adaptation under delayed feedback}
+\label{sec:results-adapt}
+
+Table~\ref{tab:adapt} reports the adaptation experiment on Elliptic with a two-step label delay, five origins and three seeds, for fifteen origin-seed cells. The frozen pipeline reaches a mean AP of 0.551 with a cell range of 0.399 to 0.782. The cell spread is larger than several of the contrasts below, so we report the cell-level differences in the released summary file and the mode means here \citep{bouthillier2021variance}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Adaptation under a two-step label delay on the pending cohort. Five origins and three seeds (15 cells); prevalence ranges from 0.081 to 0.243. Mean AP with cell range, mean recall at the 5\% alert budget, mean absolute score drift, mean alert retention, and mean encoder and head fit times at the decision. Pre-existing frozen fits are sunk and shown as zero. The oracle is an upper reference and is excluded from policy comparisons.}
+\label{tab:adapt}
+\input{tables/tab_adapt}
+\end{table}
+
+The classifier-only update beats the frozen pipeline in 14 of 15 cells. The per-cell gains run from $-0.022$ to $+0.203$ AP, with a mean of $+0.110$ AP. The one negative cell is origin 35, seed 0, where the frozen head is unusually strong. The update has the lowest mean drift of any updated mode, 0.094, the highest mean alert retention, 0.752, and higher mean recall at the 5 percent budget than frozen, 0.285 against 0.231. It needs no encoder fit; the head fit takes 0.165 seconds on average. Among deployable update modes, it has the highest mean AP. The instant-label oracle, an upper reference excluded from policy comparisons, is higher at 0.773.
+
+The encoder-side modes do not match it. Warm refresh and warm plus alignment reach mean AP 0.458 and 0.470, both below frozen and about 0.20 below the classifier-only update. The graph-data update reaches 0.466, below frozen. Naive refresh reaches 0.202 and is below frozen in all 15 cells, by 0.166 to 0.659 AP. The aligned naive refresh reaches 0.427 and is above frozen in one cell. Alignment narrows the damage but does not make an independent encoder refresh competitive with a head update.
+
+Full retraining reaches 0.612 and beats the classifier-only update in 5 of 15 cells. Its mean is 0.049 AP below the head update. It costs about 6.1 seconds of encoder fitting per cell plus 0.125 seconds of head fitting, against 0.165 seconds for the classifier-only head, and its mean drift is 0.182 against 0.094. The instant-label oracle reaches 0.773, 0.112 AP above the classifier-only mean. For full retraining, the gap to the oracle is 0.161 AP; the classifier-only gap of 0.112 also includes the effect of not refreshing the encoder.
+
+The drift measurements support a diagnostic gate. A threshold of 0.2 on score drift blocks 13 of 15 naive refreshes, 6 warm refreshes, 3 warm-aligned refreshes, 3 naive-aligned refreshes, and 4 full retrains, and no classifier-only or graph-data update. With a single post hoc threshold computed on the pending cohort, this is a diagnostic separation, not a validated operating point; the threshold must be estimated on anchors and its true-positive and false-positive rates reported.
+
+Figure~\ref{fig:adapt} shows cost and accuracy by mode and AP by origin.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_adapt.pdf}
+\caption{Adaptation under a two-step label delay on the pending cohort. Panel A: mean encoder fit time against downstream AP, with min to max ranges. Panel B: mean AP across seeds by decision time. The classifier-only update has the highest deployable AP and the lowest drift; full retraining is competitive at some origins but below the head update on the mean.}
+\label{fig:adapt}
+\end{figure}
+
+\textbf{Finding.} The classifier head, not the graph encoder, is the effective adaptation lever under delayed feedback. A head update on matured labels beats frozen by a mean of 0.110 AP in 14 of 15 cells at zero encoder compute, and it is the most stable update by drift and by alert retention. Full retraining wins in 10 of 15 cells against frozen but loses to the head update on the mean. Naive refresh stays below frozen in every cell.
+
+\subsection{Calibration and cost on the synthetic testbed}
+\label{sec:results-calibration}
+
+Table~\ref{tab:calibration} reports calibration and expected cost for the raw baseline B0 and the graph arm B2. For each test origin, the first half selects the cost-optimal threshold for a false-negative to false-positive cost ratio, and the second half evaluates calibration and realized cost. Cost is reported per transaction in units of one false-positive cost.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Calibration and cost on the synthetic testbed. Brier, expected calibration error, log loss, and cost per transaction at false-negative to false-positive cost ratios 5, 10 and 50. Thresholds are selected on the first half of each test origin and evaluated on the second half. Prevalence is 1.714\%.}
+\label{tab:calibration}
+\input{tables/tab_calibration}
+\end{table}
+
+The graph arm is better calibrated. It has a lower Brier score (0.0132 against 0.0159), a lower expected calibration error (0.0198 against 0.0248), and a lower log loss (0.0444 against 0.0527) at all three origins. The cost comparison is mixed. The graph arm is cheaper in six of the nine cost cells and more expensive in three; the largest absolute difference is 0.0075 units per transaction. Calibration and cost therefore do not change the utility conclusion: the graph arm is slightly better calibrated but does not deliver a consistent operational gain.
+
+Figure~\ref{fig:calibration} shows the reliability diagram and the Brier score.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_calibration.pdf}
+\caption{Calibration on the synthetic testbed. Panel A: reliability with ten equal-width bins. Panel B: Brier score. The graph arm is slightly better calibrated; the difference does not change the utility conclusion.}
+\label{fig:calibration}
+\end{figure}
+
+\textbf{Finding.} The graph arm is slightly better calibrated but not consistently cheaper at the decision threshold. Calibration is necessary for a deployable score and is not sufficient to justify the graph.
+
+\subsection{Summary across the research questions}
+\label{sec:results-summary}
+
+The leakage decomposition is the precondition for all three answers. Label-derived profile fields add 8.9 AP points, full-period aggregates add a small amount with no stable sign, and the point-in-time protocol removes both channels from the main arms.
+
+\textbf{RQ1: does causal graph information add decision value beyond a strong tabular baseline under point-in-time evaluation?} No, on the testbeds with stable estimates. On the synthetic data the graph arm is 0.32 AP points below raw on the mean, the per-origin mean AP differences between graph and history range from $+0.0007$ to $-0.0024$, and the paired intervals include zero; a degree-preserving rewiring is indistinguishable from the real graph. On Elliptic the neighbour-label statistics are unavailable under the delay; a label-free structural block has a mean gain of 0.016 AP, concentrated at one origin with an unstable baseline, and a rewired control matches it. The AMLworld pilot is inconclusive. On PaySim the history baseline gains 0.492 AP over raw and the degree-only arm is within 0.003 AP of history, while the full graph arm is 0.341 AP below raw in the pooled contrast and 0.645 AP below history in mean AP. The graph beats raw at the earliest origin but never history. This is a substitution for raw features, not for history, and it motivates coverage-aware abstention.
+
+\textbf{RQ2: does an independent label-free refresh preserve the decision interface, and which mitigation restores it?} Not in its unaligned form. Reconstruction AP stays at 0.96 to 0.98 while naive refresh lowers Elliptic AP from 0.551 to 0.202 on the mean and alert retention from 1.000 to 0.075. An orthogonal rotation reproduces the failure with reconstruction untouched, which isolates the mechanism. Warm start is the strongest single mitigation. Procrustes alignment restores stability to the naive refresh and recovers the orthogonal rotation exactly, but it does not exceed the frozen level.
+
+\textbf{RQ3: under delayed feedback and a fixed compute budget, which component should be updated?} The head. Among the update modes, the classifier-only update is the cheapest, with a 0.165 second head fit and no encoder fit. It beats frozen in 14 of 15 origin-seed cells by a mean of 0.110 AP, and no encoder-side mode matches its mean. Full retraining wins in 10 of 15 cells against frozen but loses by 0.049 AP to the head update on the mean, costs about 6.1 seconds per cell, and remains 0.161 AP below the instant-label oracle. The classifier-only update is 0.112 AP below the oracle.
+
+Read together, the answers support the title's claim in these testbeds. The lever is not the graph refresh. It is the point-in-time protocol that removes label leakage, plus the decision-compatibility check and head-first update order that keep a refreshed pipeline deployable.

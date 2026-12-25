@@ -1,0 +1,273 @@
+{
+  "checks": [
+    {
+      "check": "synthetic_rows",
+      "pass": true,
+      "detail": "rows=1000000"
+    },
+    {
+      "check": "synthetic_frauds",
+      "pass": true,
+      "detail": "frauds=17143"
+    },
+    {
+      "check": "elliptic_nodes",
+      "pass": true,
+      "detail": "nodes=203769"
+    },
+    {
+      "check": "elliptic_edges",
+      "pass": true,
+      "detail": "edges=234355"
+    },
+    {
+      "check": "elliptic_illicit",
+      "pass": true,
+      "detail": "illicit=4545"
+    },
+    {
+      "check": "amlworld_rows",
+      "pass": true,
+      "detail": "rows=5078345"
+    },
+    {
+      "check": "amlworld_positives",
+      "pass": true,
+      "detail": "positives=5177"
+    },
+    {
+      "check": "paysim_rows",
+      "pass": true,
+      "detail": "rows=6362620"
+    },
+    {
+      "check": "paysim_frauds",
+      "pass": true,
+      "detail": "frauds=8213"
+    },
+    {
+      "check": "elliptic_matured_coverage_zero",
+      "pass": true,
+      "detail": "nodes with matured labelled neighbour=0"
+    },
+    {
+      "check": "elliptic_rewire_preserves_degree",
+      "pass": true,
+      "detail": "degree columns identical"
+    },
+    {
+      "check": "elliptic_structural_variation",
+      "pass": true,
+      "detail": "structural features vary"
+    },
+    {
+      "check": "elliptic_utility_rows",
+      "pass": true,
+      "detail": "rows=90"
+    },
+    {
+      "check": "elliptic_utility_all_arms",
+      "pass": true,
+      "detail": "arms=['B0_all', 'B1_all_graph', 'B2_local', 'B3_local_graph', 'B4_all_rewired', 'B5_all_degree']"
+    },
+    {
+      "check": "elliptic_structural_mean_gain_small",
+      "pass": true,
+      "detail": "B1-B0=+0.0156"
+    },
+    {
+      "check": "elliptic_rewired_close",
+      "pass": true,
+      "detail": "B1-B4=+0.0039"
+    },
+    {
+      "check": "synthetic_utility_rows",
+      "pass": true,
+      "detail": "rows=45"
+    },
+    {
+      "check": "synthetic_utility_seeds",
+      "pass": true,
+      "detail": "seeds=[42, 43, 44]"
+    },
+    {
+      "check": "synthetic_utility_arms",
+      "pass": true,
+      "detail": "arms=['B0_raw', 'B1_history', 'B2_graph', 'B3_rewired', 'B5_degree']"
+    },
+    {
+      "check": "synthetic_utility_graph_not_better_than_history",
+      "pass": true,
+      "detail": "B2-B1=-0.0011"
+    },
+    {
+      "check": "synthetic_utility_degree_close_to_history",
+      "pass": true,
+      "detail": "B5-B1=+0.0004"
+    },
+    {
+      "check": "leakage_rows",
+      "pass": true,
+      "detail": "rows=36"
+    },
+    {
+      "check": "leakage_label_inflation",
+      "pass": true,
+      "detail": "label-clean=+0.0885"
+    },
+    {
+      "check": "leakage_aggregate_small",
+      "pass": true,
+      "detail": "aggregate-clean=-0.0002"
+    },
+    {
+      "check": "bootstrap_multiplicity_unit",
+      "pass": true,
+      "detail": "resampled indices=[0, 1, 0, 1]"
+    },
+    {
+      "check": "bootstrap_aggregate_rows",
+      "pass": true,
+      "detail": "rows=15"
+    },
+    {
+      "check": "bootstrap_resample_count",
+      "pass": true,
+      "detail": "min reps=1000"
+    },
+    {
+      "check": "bootstrap_seed_mean_in_range",
+      "pass": true,
+      "detail": "seed means within seed ranges"
+    },
+    {
+      "check": "bootstrap_ci_ordered",
+      "pass": true,
+      "detail": "CI lower <= upper"
+    },
+    {
+      "check": "synthetic_compat_rows",
+      "pass": true,
+      "detail": "rows=4"
+    },
+    {
+      "check": "synthetic_compat_orth_recovered",
+      "pass": true,
+      "detail": "max orth recovered=0.0"
+    },
+    {
+      "check": "synthetic_compat_edge_ap",
+      "pass": true,
+      "detail": "min edge AP=0.888"
+    },
+    {
+      "check": "adaptation_no_test_labels",
+      "pass": true,
+      "detail": [
+        {
+          "tau": 20,
+          "test": 1645,
+          "test_positives": 340,
+          "overlap_train_old": 0,
+          "overlap_train_new": 0,
+          "test_is_pending_cohort": true
+        },
+        {
+          "tau": 25,
+          "test": 1720,
+          "test_positives": 255,
+          "overlap_train_old": 0,
+          "overlap_train_new": 0,
+          "test_is_pending_cohort": true
+        },
+        {
+          "tau": 30,
+          "test": 1698,
+          "test_positives": 412,
+          "overlap_train_old": 0,
+          "overlap_train_new": 0,
+          "test_is_pending_cohort": true
+        },
+        {
+          "tau": 35,
+          "test": 1856,
+          "test_positives": 219,
+          "overlap_train_old": 0,
+          "overlap_train_new": 0,
+          "test_is_pending_cohort": true
+        },
+        {
+          "tau": 40,
+          "test": 2394,
+          "test_positives": 193,
+          "overlap_train_old": 0,
+          "overlap_train_new": 0,
+          "test_is_pending_cohort": true
+        }
+      ]
+    },
+    {
+      "check": "compat_rows",
+      "pass": true,
+      "detail": "rows=150"
+    },
+    {
+      "check": "adapt_rows",
+      "pass": true,
+      "detail": "rows=135"
+    },
+    {
+      "check": "compat_naive_below_frozen",
+      "pass": true,
+      "detail": "naive-frozen=-0.3494"
+    },
+    {
+      "check": "compat_warm_best_single",
+      "pass": true,
+      "detail": "warm-naive_aligned=+0.0309"
+    },
+    {
+      "check": "compat_orth_edge_identical",
+      "pass": true,
+      "detail": "orth-current=+0.000000"
+    },
+    {
+      "check": "compat_procrustes_zero",
+      "pass": true,
+      "detail": "max drift=0.0"
+    },
+    {
+      "check": "adapt_classifier_mean",
+      "pass": true,
+      "detail": "classifier-frozen=+0.1103"
+    },
+    {
+      "check": "adapt_classifier_cells",
+      "pass": true,
+      "detail": "positive cells=14/15"
+    },
+    {
+      "check": "adapt_full_mean_below_classifier",
+      "pass": true,
+      "detail": "full-classifier=-0.0493"
+    },
+    {
+      "check": "adapt_full_cells",
+      "pass": true,
+      "detail": "positive cells=10/15"
+    },
+    {
+      "check": "adapt_encoder_modes_below_frozen",
+      "pass": true,
+      "detail": "all encoder modes below frozen on the mean"
+    },
+    {
+      "check": "calibration_rows",
+      "pass": true,
+      "detail": "rows=24"
+    }
+  ],
+  "n_checks": 45,
+  "n_failed": 0,
+  "failed": []
+}

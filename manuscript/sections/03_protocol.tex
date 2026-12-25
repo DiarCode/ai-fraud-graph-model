@@ -1,0 +1,132 @@
+% Requires amsmath, amssymb, booktabs, and graphicx, which are loaded by main.tex.
+\section{Point-in-Time Evaluation Protocol}
+\label{sec:protocol}
+
+This section fixes the temporal, labelling, and statistical conventions used in Sections~\ref{sec:methods} and~\ref{sec:experiments}. Its purpose is to ensure that every reported number is a function of information available at its decision time. The protocol has two test units. The utility map uses a future test window after each origin. The refresh experiments use a pending cohort of recent records whose labels have not matured. Both units exclude test labels from training. The pending cohort is the stricter test because the records are already in the graph.
+
+\subsection{Records, entities, and two clocks}
+
+Let $\mathcal{D}=\{r_i\}_{i=1}^{N}$ be a dataset of $N$ records. Record $i$ belongs to entity $e_i$ (a card, an account, or a node), has event time $t_i$, and carries a label $y_i\in\{0,1\}$. The label becomes available at
+\begin{equation}
+a_i = t_i + \delta_i,
+\label{eq:availability}
+\end{equation}
+where $\delta_i\ge 0$ is the label delay. Event time is when the transaction occurs; availability time is when its outcome is known.
+
+A decision is made at time $\tau$. Record $i$ is observable at $\tau$ if $t_i<\tau$ and labelled at $\tau$ if $a_i\le\tau$. A record with $t_i<\tau<a_i$ is pending: its outcome has not arrived. Pending records are excluded from training, from validation, from threshold selection, and from neighbour label statistics. They are never encoded as negative. An unlabelled fraud treated as a negative teaches the model that recent fraud is legitimate. The matured set is
+\begin{equation}
+\mathcal{M}(\tau) = \{i : a_i\le\tau\},
+\label{eq:matured}
+\end{equation}
+and the pending set is $\mathcal{U}(\tau)=\{i : t_i<\tau<a_i\}$.
+
+In the four datasets with reported results, true availability times are absent. The synthetic data use $\delta_i=90$ days, Elliptic uses $\delta_i=2$ time steps, AMLworld uses $\delta_i=1$ day, and PaySim uses $\delta_i=24$ steps. These delays are protocol assumptions, not observed confirmation times. Section~\ref{sec:limitations} treats them as such.
+
+\subsection{Pending cohort}
+
+The refresh experiments need a test unit whose edges are observable at the decision but whose labels are not. At decision time $\tau$ and label delay $\Delta$, define the pending cohort
+\begin{equation}
+\mathcal{P}_{\tau} = \{i : \tau-\Delta < t_i \le \tau,\ y_i \text{ known in the released data}\}.
+\label{eq:pending-cohort}
+\end{equation}
+A record in $\mathcal{P}_{\tau}$ is in the current graph: its edges are observed at or before $\tau$, and a graph encoder trained at $\tau$ may use them. Its label is not observed at $\tau$: $a_i>\tau$. The cohort is scored at $\tau$ and evaluated when the labels mature. No record in $\mathcal{P}_{\tau}$ enters the training or validation set of any deployable mode. The oracle is the only exception, and it is reported as an upper reference.
+
+The pending cohort differs from a future-window test. A future record with $t_i>\tau$ has no edges at $\tau$, so a graph encoder cannot use its relations. A pending record is in the graph and its relations are available; only its outcome is late. This is the deployment case that a refresh policy must handle. It is also the case in which a label-free encoder refresh can change the representation that the frozen head reads.
+
+\subsection{Point-in-time prefixes and append-future invariance}
+
+A feature map is point-in-time if its value for record $i$ depends only on records that precede $t_i$. Write the observed prefix as
+\begin{equation}
+\mathcal{P}(\tau) = \{j : t_j<\tau\},
+\label{eq:prefix}
+\end{equation}
+with ties broken by record identifier. Every feature vector is $x_i=\phi(r_i,\mathcal{P}(t_i))$, and every graph statistic is computed from a snapshot built no later than $t_i$. The map $\phi$ is invariant to appended future data if, for every finite set $\mathcal{F}$ of records with event time at or after $\tau$,
+\begin{equation}
+\phi(r_i,\mathcal{P}(\tau))=\phi(r_i,\mathcal{P}(\tau)\cup\mathcal{F})
+\quad\text{for all } i \text{ with } t_i<\tau.
+\label{eq:append-invariance}
+\end{equation}
+Equation~\eqref{eq:append-invariance} is tested directly on the synthetic pipeline. Features are built on data truncated at a cutoff and again on the full data, and the two matrices are compared on rows before the cutoff. The test is a gate: one differing cell fails the pipeline. On the synthetic data the comparison covered 333,723 rows and 20 event features, plus 35,016 graph nodes and three graph statistics, with a maximum absolute difference of zero. Figure~\ref{fig:protocol} summarises the protocol.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_protocol.pdf}
+\caption{Point-in-time protocol. Event time records the transaction; availability time records label maturity. A query at origin $\tau$ uses earlier events and matured labels. The refresh experiments score the pending cohort $\mathcal{P}_\tau$, whose edges are observed at $\tau$ but whose labels are not.}
+\label{fig:protocol}
+\end{figure}
+
+\subsection{Graph snapshots}
+
+Two snapshot schemes are used. In the synthetic transaction testbed the graph is rebuilt at each quarter start from a trailing window $[\tau-W,\tau)$, where $W=90$ days. The node set $V_\tau$ contains accounts observed in the window, the edge set $E_\tau$ contains edges observed before $\tau$, and every neighbour label is drawn from $\mathcal{M}(\tau)$. In PaySim and AMLworld the graph is cumulative up to the origin; the difference is stated in Section~\ref{sec:experiments}. In Elliptic the snapshot is per node: node $i$ receives statistics from edges whose two endpoints occur at or before $t_i$. Elliptic has no edges across time steps. The consequence is developed in Section~\ref{sec:results-elliptic}: a two-step delay leaves no matured neighbour for any node, so neighbour-label statistics are unavailable.
+
+\subsection{Splits}
+
+The utility map uses a temporal split. At origin $o$, the test window is $[o,o+T)$ with $T$ fixed by the testbed. The validation window ends at $o-\delta$, because no label after that point can be matured at $o$, and the training window ends where validation begins. No test record contributes to the training or validation data of its own origin, and no test label is used before evaluation.
+
+The refresh experiments use the pending cohort at $\tau$. The frozen pipeline is trained at $\tau-5$: its encoder is fitted on edges at or before $\tau-5$, and its head on labels matured by $\tau-5$. The updated pipeline is fitted at $\tau$: its encoder on edges at or before $\tau$, and its head on labels matured by $\tau$. The test cohort is $\mathcal{P}_{\tau}$ with $\Delta=2$. Procrustes anchors are drawn from records at or before $\tau-2$, so the alignment does not use the pending cohort. An entity-disjoint split assigns entities rather than records to sides. It is not used here, because the refresh question is about the same accounts over time, not cold-start performance.
+
+Elliptic contains unlabelled nodes, excluded from training and from every metric, consistent with the pending rule. Metrics are therefore computed on the labelled subset, which is not a random sample of the graph. The synthetic data carry no unlabelled records, and AMLworld labels every transaction.
+
+\subsection{Metrics}
+
+Let $T$ be a test set, let $p_i\in[0,1]$ be the score assigned to record $i\in T$, and let $\pi=|T|^{-1}\sum_{i\in T}y_i$ be the prevalence. Sort $T$ by decreasing score, and let $R_n$ and $P_n$ be recall and precision after the first $n$ records. Average precision is the step-weighted sum
+\begin{equation}
+\mathrm{AP}(T)=\sum_{n=1}^{|T|}(R_n-R_{n-1})\,P_n,
+\label{eq:ap}
+\end{equation}
+with $R_0=0$. AP weights each positive by the precision at its rank, so it depends on both ranking quality and prevalence. Every AP table states the prevalence or the prevalence range of its cells, and AP is not compared across testbeds.
+
+The operational metric is recall at a fixed alert budget. For budget rate $q$, set $k=\max\{1,\lfloor q|T|\rfloor\}$ and let $A_q$ be the $k$ highest-scoring records. Then
+\begin{equation}
+\mathrm{R}_q(T)=\frac{\sum_{i\in A_q}y_i}{\sum_{i\in T}y_i},
+\qquad
+\mathrm{P}_q(T)=\frac{1}{k}\sum_{i\in A_q}y_i.
+\label{eq:budget}
+\end{equation}
+The budget is fixed before seeing test scores: $q=0.005$ on the synthetic, AMLworld, and PaySim testbeds and $q=0.05$ on Elliptic. The operating threshold is the score of the $k$-th ranked record, so no threshold is tuned on test.
+
+For a refresh at $\tau$, score drift is the mean absolute change in predicted probability on the pending cohort:
+\begin{equation}
+D_p=\frac{1}{|\mathcal{P}_{\tau}|}\sum_{i\in\mathcal{P}_{\tau}}\left|p_i^{(0)}-p_i^{(1)}\right|,
+\label{eq:drift}
+\end{equation}
+where $p_i^{(0)}$ is the frozen score and $p_i^{(1)}$ the refreshed score. Alert retention is
+\begin{equation}
+J=\frac{|A_0\cap A_1|}{|A_0|},
+\label{eq:retention}
+\end{equation}
+where $A_0$ and $A_1$ are the top-$k$ alert sets before and after refresh. $J$ is one-sided: it is the share of the frozen alert list retained, not the symmetric Jaccard index.
+
+\subsection{Leakage controls and the field-availability contract}
+
+Every input field is assigned an availability class in the contract of Table~\ref{tab:field-contract}. A field may enter a model at decision time $\tau$ only if its class is event-time or matured-history and its availability time is at most $\tau$. Event-time fields are recorded with the transaction. Matured-history fields are functions of records in $\mathcal{M}(\tau)$. Pending labels are unknown. Period aggregates are computed over a calendar period that includes records after $\tau$ and are therefore unavailable at $\tau$. Label-derived profiles are functions of the entity's labels over the full sample and are unavailable at every $\tau$ inside the sample. Fields with no recorded timestamp are treated as unavailable.
+
+\begin{table}[t]
+\centering
+\caption{Field-availability contract. A field is admissible at decision time $\tau$ only in the first two classes.}
+\label{tab:field-contract}
+\begin{tabular}{@{}p{0.22\linewidth}p{0.34\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Class & Definition & Use in this paper \\
+\midrule
+Event-time & Recorded at or before $t_i$ & Admissible \\
+Matured history & Function of records with $a_j\le\tau$ & Admissible \\
+Pending label & $t_i<\tau<a_i$ & Excluded, unknown \\
+Period aggregate & Calendar-period total that includes future records & Decomposition only \\
+Label-derived profile & Function of the entity's labels over the full sample & Decomposition only \\
+Unavailable & No timestamp or provenance & Not used \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Five controls support the contract. First, label-derived profile fields and full-period aggregates are excluded from every main arm. Second, graph statistics use only matured neighbour labels, and a matured-degree column records how many such neighbours exist. Third, no label-derived node attribute and no label-correlated high-risk clique enters a reported graph. Fourth, the append-future test of Equation~\eqref{eq:append-invariance} runs before any utility result is produced. Fifth, the topology control replaces the observed graph with a degree-preserving rewiring, so a gain that survives only on the observed graph can be separated from a gain produced by degree alone.
+
+The protocol does not establish that a simulated delay equals a production delay, that the labelled Elliptic subset is representative, or that a point-in-time feature is free of construction error. It establishes only that no reported number uses information dated after its decision time. The append-future gate covers the synthetic utility features. The refresh experiments add a label-timing assertion: for every deployable mode, no record in the pending cohort appears in that mode's training set. Section~\ref{sec:results} reports the assertion outcomes.
+
+\subsection{Paired comparisons and uncertainty}
+
+All arm comparisons are paired on the same scored records. For arms $A$ and $B$, the estimand is $\Delta=\mathrm{AP}_A(T)-\mathrm{AP}_B(T)$ on the shared test set, and analogously for $\mathrm{R}_q$ and $\mathrm{P}_q$. Pairing removes variation from test composition; every arm is scored on an identical row set.
+
+Uncertainty for transaction streams is estimated with a paired moving-block bootstrap. Consecutive observed days in the test window are grouped into blocks of length $L=7$. Blocks are drawn with replacement $B=1{,}000$ times for the synthetic stream and $B=200$ times for PaySim, whose 48-step test windows contain only two 24-step blocks per origin. A draw concatenates the row indices of every selected block, so a block drawn twice contributes its rows twice. Both arms are recomputed on the pooled resample after joining by record identifier. The reported interval is the 2.5th to 97.5th percentile of the resampled paired difference. Blocks preserve within-week dependence, and pooling preserves the rank structure that AP depends on. For entity-level estimates with repeated records, entity-cluster resampling draws entities with replacement and carries all their records. When neither scheme has enough units, as in the five-step Elliptic test windows, the paper reports per-origin values and seed ranges where more than one seed was run.
+
+Encoder seeds are 42, 43, and 44 plus ten times the replication index. The utility map uses three tabular seeds. The compatibility and adaptation experiments use three encoder seeds. Seeds are reported separately and are not averaged without showing the spread \cite{bouthillier2021variance}. The only predeclared margin is $m=0.01$ on recall at the budget, with sensitivity at $0.005$ and $0.02$. A utility claim requires the interval to exclude zero and the point estimate to exceed $m$; a futility claim requires the interval, or the point estimate, below $m$. Compatibility and adaptation contrasts are directional and are not tested for equivalence.

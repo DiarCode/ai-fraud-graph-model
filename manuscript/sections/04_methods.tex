@@ -1,0 +1,166 @@
+% Requires amsmath, amssymb, and booktabs, which are loaded by main.tex.
+\section{Methods}
+\label{sec:methods}
+
+The methods define the leakage decomposition, the label-delay-aware utility map, the point-in-time compatibility diagnostic, the adaptation policy, and the statistical plan.
+
+\subsection{Leakage decomposition}
+\label{sec:leakage}
+
+Label leakage is a documented source of inflated fraud-detection performance \cite{hayat2025leakage}. The decomposition separates three channels. Let $\mathcal{C}$ be the clean feature block: event-time fields plus causal account history. Let $\mathcal{L}$ be the label-derived block: an ever-fraud indicator, a fraud count, and a fraud rate for the entity, each computed from the entity's labels over the full sample. Let $\mathcal{A}$ be the full-period aggregate block: transaction count, total amount, mean amount, maximum amount, share of foreign transactions, mean velocity, number of distinct countries, and number of distinct merchant categories, each computed over the entity's entire record history. Let $\mathcal{G}$ be the graph block defined in Section~\ref{sec:utility}.
+
+The leakage design is a $2\times2$ augmentation of $\mathcal{C}$ by $\mathcal{L}$ and $\mathcal{A}$. The four arms are $\mathcal{C}$, $\mathcal{C}\cup\mathcal{L}$, $\mathcal{C}\cup\mathcal{A}$, and $\mathcal{C}\cup\mathcal{L}\cup\mathcal{A}$. All share the learner, tuning, splits, and test rows. For an arm with feature set $\mathcal{F}$ at origin $o$, let $\mathrm{AP}_o(\mathcal{F})$ be average precision on that origin's test window. With $\mathcal{O}$ the set of origins, the mean paired effects are
+\begin{equation}
+\bar{\Delta}_{\mathcal{L}}=\frac{1}{|\mathcal{O}|}\sum_{o\in\mathcal{O}}
+\left[\mathrm{AP}_o(\mathcal{C}\cup\mathcal{L})-\mathrm{AP}_o(\mathcal{C})\right],
+\qquad
+\bar{\Delta}_{\mathcal{A}}=\frac{1}{|\mathcal{O}|}\sum_{o\in\mathcal{O}}
+\left[\mathrm{AP}_o(\mathcal{C}\cup\mathcal{A})-\mathrm{AP}_o(\mathcal{C})\right],
+\label{eq:leak-main}
+\end{equation}
+and the interaction is
+\begin{equation}
+\bar{\Delta}_{\mathcal{L}\mathcal{A}}=\frac{1}{|\mathcal{O}|}\sum_{o\in\mathcal{O}}
+\left[\mathrm{AP}_o(\mathcal{C}\cup\mathcal{L}\cup\mathcal{A})
+-\mathrm{AP}_o(\mathcal{C}\cup\mathcal{L})
+-\mathrm{AP}_o(\mathcal{C}\cup\mathcal{A})
++\mathrm{AP}_o(\mathcal{C})\right].
+\label{eq:leak-interaction}
+\end{equation}
+$\bar{\Delta}_{\mathcal{L}}$ is the AP inflation attributable to fields that are functions of the labels and are unavailable at decision time. $\bar{\Delta}_{\mathcal{A}}$ is the inflation attributable to aggregates that include records after the event. The decomposition is run on the synthetic testbed, the only one that contains the label-derived profile fields and the full-period aggregates. The aggregate block is computed from the realized transaction history, not from a static profile parameter. The field \texttt{ip\_risk\_score} is retained as an event-time field, and the high-risk IP clique is disabled in every reported graph. Other label-correlated fields may remain, so the decomposition is a lower bound on the channels it measures, not a complete audit.
+
+\subsection{Utility map and stopping rule}
+\label{sec:utility}
+
+The utility map compares a nested ladder of feature blocks under one learner. Table~\ref{tab:ladder} gives the composition of each arm. The synthetic graph block contains degree, matured-label degree coverage, one-hop matured fraud rate, and two-hop matured fraud rate. The one-hop rate divides by the number of neighbours whose labels are matured at the snapshot, not by total degree. The coverage column records how many such neighbours exist. The rewired control is a degree-preserving double-edge swap on the simple undirected graph. In Elliptic the graph block is label-free: degree, PageRank, local clustering, and k-core on the same-step graph at each node's time step. The rewired control is a degree-preserving double-edge swap within each time step. The neighbour-label rates are not used because, with a two-step delay and a same-step edgelist, no neighbour label is matured. Section~\ref{sec:results-elliptic} reports the coverage diagnostic.
+
+\begin{table}[t]
+\centering
+\caption{Baseline ladder. Each row adds one feature block to the row above within its testbed.}
+\label{tab:ladder}
+\begin{tabular}{@{}llp{0.54\linewidth}@{}}
+\toprule
+Testbed & Arm & Feature block \\
+\midrule
+Synthetic & Raw & 17 event-time fields \\
+ & History & Raw plus prior counts, sums, means, maxima, variance, matured fraud counts, and 1h, 24h, 7d, 30d counts \\
+ & Graph & History plus degree, matured-degree coverage, one-hop and two-hop matured fraud rate \\
+ & Rewired & History plus the same statistics on a degree-preserving rewiring \\
+ & Degree & History plus degree only \\
+\midrule
+Elliptic & All & Published node features \\
+ & All+graph & All plus degree, PageRank, clustering, and k-core \\
+ & Local & First 94 feature columns \\
+ & Local+graph & Local plus the four structural features \\
+ & All+rewired & All plus the same features on a degree-preserving, time-respecting rewiring \\
+ & All+degree & All plus degree only \\
+\midrule
+PaySim & Raw & Transaction fields \\
+ & History & Raw plus source and destination causal history, matured fraud counts, velocity and pair count \\
+ & Graph & History plus degree, matured-degree coverage, one-hop and two-hop matured fraud rate, and PageRank \\
+ & Degree & History plus degree only \\
+\midrule
+AMLworld & Raw & Transaction fields \\
+ & History & Raw plus source and destination account history and pair count \\
+ & Graph & History plus source and destination graph statistics \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All arms use LightGBM \cite{grinsztajn2022trees} with identical hyperparameters within a testbed. The metric is AP with prevalence, and the operational contrast is recall at the fixed budget. The utility claim is predeclared. Before the runs, the margin was set at $m=0.01$, one percentage point of recall at the budget, with sensitivity at $0.005$ and $0.02$. For graph arm $A$ and origin $o$, let $\Delta_{\mathrm{R}}(A,o)$ be the paired difference in $\mathrm{R}_q$ against the tabular parent $\mathcal{T}$. A graph arm is useful at $o$ when its 95 percent interval lies entirely above zero, its point estimate is at least $m$, and its $\mathrm{R}_q$ is at least that of the rewired arm. Futility at $o$ holds when the upper end of the interval, or the point estimate when no interval is available, is below $m$ for every graph arm. The line stops on a testbed when futility holds at every origin. AP is reported with prevalence but is not the binding criterion.
+
+\subsection{Compatibility diagnostic}
+\label{sec:compatibility}
+
+\subsubsection{Graph encoder and frozen head}
+
+Let $G=(V,E)$ be a snapshot with $n=|V|$ nodes, adjacency matrix $\mathbf{A}\in\{0,1\}^{n\times n}$, and node features $\mathbf{X}\in\mathbb{R}^{n\times d}$. The graph encoder is a two-layer graph convolutional network $f_\theta$ with hidden width $d_h=64$. Its forward pass is
+\begin{equation}
+\mathbf{H}=\mathrm{ReLU}(\hat{\mathbf{A}}\mathbf{X}\mathbf{W}_1),
+\qquad
+\mathbf{Z}=\hat{\mathbf{A}}\mathbf{H}\mathbf{W}_2,
+\qquad
+\hat{\mathbf{A}}=\mathbf{D}^{-1/2}(\mathbf{A}+\mathbf{I})\mathbf{D}^{-1/2},
+\label{eq:gcn}
+\end{equation}
+where $\mathbf{D}$ is the degree matrix of $\mathbf{A}+\mathbf{I}$, $\mathbf{I}$ is the identity, $\mathbf{W}_1\in\mathbb{R}^{d\times d_h}$ and $\mathbf{W}_2\in\mathbb{R}^{d_h\times d_h}$ are learned, and $\mathbf{Z}\in\mathbb{R}^{n\times d_h}$ stacks the embeddings $z_i$. The decoder scores a pair by the dot product $s_{ij}=z_i^{\top}z_j$. The training objective is
+\begin{equation}
+\mathcal{L}(\theta)=-\sum_{(i,j)\in E}\log\sigma(s_{ij})
+-\sum_{(i,j)\in E^{-}}\log\left(1-\sigma(s_{ij})\right),
+\label{eq:gae-loss}
+\end{equation}
+where $\sigma$ is the logistic function and $E^{-}$ is a uniformly sampled set of non-edges with $|E^{-}|=|E|$. The encoder is trained full-batch for 40 epochs with AdamW at learning rate $10^{-3}$ and weight decay $10^{-4}$.
+
+The decision layer is a logistic regression $h_\psi$ with parameters $\psi$ on the concatenation $[z_i;x_i]$, where $x_i$ is a fixed raw feature block. The head uses balanced class weights and at most 1,000 iterations. The raw block is the 10 account aggregates left after removing label-derived fields for synthetic, and 20 feature columns for Elliptic.
+
+\subsubsection{Orthogonal invariance}
+
+\noindent\textbf{Proposition 1 (Orthogonal invariance of dot-product reconstruction).}
+Let $O\in\mathbb{R}^{d_h\times d_h}$ satisfy $O^{\top}O=\mathbf{I}_{d_h}$. For any embeddings $z_i,z_j\in\mathbb{R}^{d_h}$,
+\begin{equation}
+(Oz_i)^{\top}(Oz_j)=z_i^{\top}O^{\top}Oz_j=z_i^{\top}z_j.
+\label{eq:invariance}
+\end{equation}
+Consequently every decoder score, the induced edge ranking, and edge average precision are unchanged under $z_i\mapsto Oz_i$ for all $i$.
+
+\noindent\textit{Proof.} The first equality follows from linearity of the transpose and matrix multiplication; the second uses $O^{\top}O=\mathbf{I}_{d_h}$. The decoder score depends on the transformed pair only through this inner product, so every score is preserved. Average precision depends on scores and labels only, so it is preserved as well. \hfill$\square$
+
+The head is not invariant. A linear head with embedding weights $w_z$, raw weights $w_x$, and bias $b$ assigns the score
+\begin{equation}
+w_z^{\top}(Oz_i)+w_x^{\top}x_i+b,
+\label{eq:head-rotated}
+\end{equation}
+which equals $w_z^{\top}z_i+w_x^{\top}x_i+b$ only when $O^{\top}w_z=w_z$. An encoder refresh can therefore preserve edge reconstruction and still move every downstream score. This is the compatibility gap that the diagnostic measures. The property is known for graph autoencoders \cite{klepper2022relating}; we use it as an acceptance test.
+
+\subsubsection{Point-in-time refresh and alignment}
+
+At decision time $\tau$, the frozen pipeline is the encoder $\theta_{\tau-5}$ and head $h_{\tau-5}$ trained at $\tau-5$. The candidate encoder $\theta_\tau$ is trained on the graph at $\tau$. Procrustes alignment estimates the rotation that best maps the candidate embedding onto the frozen one on shared anchors. Let $\mathbf{P}\in\mathbb{R}^{m_a\times d_h}$ be the matrix of frozen anchor embeddings and $\mathbf{Q}\in\mathbb{R}^{m_a\times d_h}$ the matrix of refreshed anchor embeddings, where $m_a$ is the number of anchors. The anchors are records at or before $\tau-2$, so they exclude the pending cohort. Compute the singular value decomposition $\mathbf{Q}^{\top}\mathbf{P}=\mathbf{U}\Sigma\mathbf{V}^{\top}$ and set
+\begin{equation}
+R=\mathbf{U}\mathbf{V}^{\top}.
+\label{eq:procrustes}
+\end{equation}
+The aligned source is $\mathbf{Q}R$. The rotation minimizes $\|\mathbf{Q}R-\mathbf{P}\|_F$ over orthogonal $R$. Because $R$ is orthogonal, Proposition~1 implies that alignment leaves every edge score, and therefore reconstruction AP, unchanged. Alignment can only change the coordinates in which the frozen head reads the embedding. The normalized alignment residual is
+\begin{equation}
+\rho=\frac{\|\mathbf{Q}R-\mathbf{P}\|_F}{\|\mathbf{P}\|_F},
+\label{eq:residual}
+\end{equation}
+where $\|\cdot\|_F$ is the Frobenius norm.
+
+Reconstruction AP is average precision of dot-product scores on observed edges against an equal-size sample of uniformly drawn non-edges with a fixed seed. Downstream AP is AP on the pending cohort using the mode's encoder and head. The diagnostic holds the head fixed on the same scored rows, so it isolates the interface; it does not measure whether a retrained pipeline would recover accuracy.
+
+\subsection{Adaptation policy}
+\label{sec:adaptation}
+
+Table~\ref{tab:modes} defines the adaptation modes. The encoder is $\theta$ and the head is $h$. $\theta_\tau^{\mathrm{N}}$ is a fresh encoder trained on $G_\tau$; $\theta_\tau^{\mathrm{W}}$ is initialized from $\theta_{\tau-5}$ and trained on the same snapshot. $h_\tau$ is a head trained on labels matured by $\tau$; $h_o$ is an oracle head trained on all labels up to $\tau+5$, including labels still pending at $\tau$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Adaptation modes. The fit count is the number of encoder fits after the frozen snapshot. All modes are scored on the pending cohort $\mathcal{P}_\tau$. The oracle is an upper reference and is excluded from policy comparisons.}
+\label{tab:modes}
+\begin{tabular}{@{}p{0.19\linewidth}p{0.20\linewidth}p{0.15\linewidth}p{0.28\linewidth}c@{}}
+\toprule
+Mode & Encoder & Head & Labels & Fits \\
+\midrule
+Frozen & $\theta_{\tau-5}$ on $G_{\tau-5}$ & $h_{\tau-5}$ & none after $\tau-5$ & 0 \\
+Graph-data update & $\theta_{\tau-5}$ on $G_\tau$ & $h_{\tau-5}$ & none & 0 \\
+Naive refresh & $\theta_\tau^{\mathrm{N}}$ & $h_{\tau-5}$ & none & 1 \\
+Warm refresh & $\theta_\tau^{\mathrm{W}}$ & $h_{\tau-5}$ & none & 1 \\
+Aligned refresh & $\theta_\tau R$ & $h_{\tau-5}$ & none & 1 \\
+Classifier-only update & $\theta_{\tau-5}$ & $h_\tau$ & $\mathcal{M}(\tau)$ & 0 \\
+Full retrain & $\theta_\tau^{\mathrm{N}}$ & $h_\tau$ & $\mathcal{M}(\tau)$ & 1 \\
+Instant-label oracle & $\theta_\tau^{\mathrm{N}}$ & $h_o$ & all labels up to $\tau+5$ & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All deployable modes use labels matured by $\tau$; the frozen modes use no labels after $\tau-5$. Encoder fits are counted separately. The classifier-only update uses the frozen encoder on the frozen graph and a new head on matured labels. The graph-data update uses the frozen encoder on the current graph and the frozen head. The two contrasts separate head and graph effects. Full retraining is considered only when the head update and an accepted refresh both fail to reach the margin and budgets allow. The policy is head-first: fit the head on matured labels first; if it reaches the margin $m$ on the validation metric, deploy it and leave the encoder unchanged; otherwise fit a candidate encoder with warm start, align it, and pass it through the compatibility gate.
+
+The compatibility gate accepts an encoder refresh only if reconstruction AP of the candidate is no lower than that of the current encoder by more than $\varepsilon_{\mathrm{rec}}$, drift satisfies $D_p\le D_{\max}$, and retention satisfies $J\ge J_{\min}$. Thresholds are calibrated on validation. In this paper the gate is specified and its signals are measured, with a post hoc threshold analysis; no threshold is fitted on validation and no accept decision is evaluated in deployment. Section~\ref{sec:limitations} records the gap.
+
+\subsection{Statistical plan}
+\label{sec:statplan}
+
+Each experiment has one primary contrast: graph against the tabular parent, naive refresh against frozen, and classifier-only update against frozen. Secondary contrasts are descriptive. Contrasts use identical scored records. Synthetic utility contrasts use the paired 7-day moving-block bootstrap with $B=1{,}000$ and three tabular seeds; the point estimate uses seed-averaged scores and the seed range is reported next to the interval. PaySim uses 24-step blocks with $B=200$ because its test windows span 48 steps. Elliptic windows contain five steps, too few for a stable block bootstrap, so per-origin values and seed ranges are reported. Encoder seeds are 42, 43, and 44 plus ten times the replication index. The utility map uses three tabular seeds. The compatibility and adaptation experiments use three encoder seeds. Seeds are reported separately and are not averaged without showing the spread \cite{bouthillier2021variance}.
+
+The only predeclared margin is $m=0.01$ on recall at the budget, with sensitivity at $0.005$ and $0.02$. A utility claim requires the interval to exclude zero and the point estimate to exceed $m$; a futility claim requires the interval, or the point estimate, below $m$. Compatibility and adaptation contrasts are directional and are not tested for equivalence. One primary contrast per experiment limits the family. Secondary contrasts are unadjusted and are interpreted only when they agree across origins and testbeds. Intervals are per-contrast, not simultaneous. This follows the caution that many classifier comparisons can produce apparent differences \cite{demsar2006statistical}. AP is not pooled across testbeds or tasks.

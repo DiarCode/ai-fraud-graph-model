@@ -1,0 +1,52 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the null result means}
+
+The utility map does not show that graph structure is irrelevant to fraud. It shows that causal graph statistics did not add decision value beyond a strong tabular baseline on the testbeds and statistics we could evaluate. Three features of the setting explain the result.
+
+First, the native graphs are sparse or censored. The synthetic testbed supplies 7,411 explicit edges over 49,903 accounts, and only about 14.8 percent of test transactions belong to an account with any explicit edge. The behavioural edges we add are a coarse co-occurrence proxy. Elliptic has a mean degree of about 2.3, and every edge is confined to one time step. Under a two-step label delay, the neighbour-label statistics that a graph model would use are unavailable. PaySim has a different problem: 73 to 87 percent of test accounts are new, so neighbour labels are absent for most of the test stream.
+
+Second, the tabular baseline is strong. It includes event-time risk scores, amount ratios, velocity, merchant and device context, and causal account history. Gradient-boosted trees use these features efficiently. A graph arm has to improve on a model that already captures most of the available signal. The degree-only arm matching the history baseline on PaySim, and the degree-preserving rewiring matching the observed graph on Elliptic, are the clearest signs that the added statistics were not a reliable topology signal.
+
+Third, the testbeds are not production bank data. The synthetic set is a simulator, Elliptic is Bitcoin AML at the node level, PaySim is a mobile-money simulator, and AMLworld is a short synthetic AML stream. None provides observed confirmation times, investigation decisions, or a complete account-device-merchant graph. The external validity of the null is therefore bounded by the testbeds, and the paper reports it as a conditional finding, not a universal law.
+
+The result is still useful. It sets a baseline that any graph-fraud claim should beat. It shows that a degree-preserving rewired graph is a necessary control. It quantifies the leakage channel that can produce apparent graph gains. It documents a structural property of Elliptic that limits label-delay evaluation. And it shifts attention from architecture to the decision interface.
+
+\subsection{Leakage explains part of the literature}
+
+The leakage decomposition adds 8.9 average-precision points when label-derived account fields are included. The graph autoencoder in the original artifact used exactly such fields as node features. A pipeline that includes them can report a graph gain that is partly the label leaking through the graph. The effect on recall at a fixed alert budget is small, which is why the problem can survive a review that looks only at top-k alerts. Average precision and alert metrics answer different questions, and a leaky model can improve one without improving the other.
+
+The protocol consequence is direct. Every feature needs an availability contract. Every graph statistic needs a time stamp. Every threshold and normalization needs to be fit on the prefix. Pending labels must be excluded, not treated as negatives. These are not exotic requirements. They are the minimum for a claim about decision value.
+
+\subsection{Reconstruction is not compatibility}
+
+The compatibility experiment isolates a failure that aggregate metrics hide. A dot-product graph autoencoder reconstructs edges at 0.96 to 0.98 on the current graph, yet an independently refreshed encoder moves the frozen head's scores and alert list on the pending cohort. The mean downstream AP falls from 0.551 to 0.202, and mean alert retention falls from 1.000 to 0.075. The orthogonal control explains why. For any orthogonal matrix $Q$, the reconstruction scores satisfy $z^\top z = (zQ)^\top(zQ)$, so the training objective cannot distinguish the two representations. A frozen linear head with weights $w$ produces $w^\top z$ under the old representation and $w^\top z Q$ under the new one. The scores change even though the reconstruction does not. The property is known for graph autoencoders \cite{klepper2022relating}; the contribution here is the interface test on delayed fraud labels.
+
+Warm start reduces the damage because it keeps the new encoder near the old coordinates. Procrustes alignment reduces it further by mapping the new embeddings onto the old anchor subspace. Neither is guaranteed. At one origin, warm plus alignment remained below frozen. The practical lesson is to measure score drift and alert stability on shared anchors before accepting an encoder update, and to fall back to the frozen model when the drift exceeds a validated threshold. Reconstruction quality is not that threshold.
+
+\subsection{The head is the lever}
+
+The adaptation experiment gives the paper its practical result. Under a two-step label delay, a classifier-head update on matured labels beats the frozen pipeline in 14 of 15 origin-seed cells, by a mean of 0.110 AP, at zero encoder compute. Full retraining beats frozen in 10 of 15 cells but stays 0.049 AP below the head update on the mean, and it costs about 6.1 seconds of encoder fitting per cell. The encoder refresh modes are below frozen on the mean: naive refresh loses 0.349 AP, warm refresh loses 0.093, aligned warm refresh loses 0.081, and the graph-data update loses 0.085. The label information, not the graph representation, drives the gain.
+
+The one negative cell is origin 35, seed 0, where the frozen head is unusually strong and the head update loses 0.022 AP. The paper reports it. The policy is not a universal law; it is a conditional result on a recent pending cohort.
+
+This result reframes the refresh question. A label-free graph refresh is not a substitute for labels. It may still be useful when the graph changes faster than the labels arrive, but its value must be measured against a head update at the same information set. The correct order is to update the head first, then consider an encoder update only if the graph has changed enough to justify the cost and the compatibility check passes.
+
+\subsection{Relation to prior work}
+
+The result is consistent with the benchmark literature. Tree ensembles with simple neighbour aggregation are strong baselines for graph anomaly detection \cite{tang2023gadbench}. The topology study of Amiri and Jaf finds that the F1 advantage of GATv2 over a feature-identical MLP disappears on a sparse AML graph, although some ranking advantages remain \cite{amiri2026topology}. The leakage audits show that protocol choices can manufacture large gains \cite{hayat2025leakage,safar2026elliptic,elbadraoui2026benchmark}. The protocol work shows that split and label-delay conventions can reverse rankings \cite{maskova2026protocol}. The point-in-time work makes the two-clock requirement explicit \cite{wang2026tgbaudit,guo2026lstgat,kerdabadi2025atlas}.
+
+The result also complements the adaptation literature. GCAL, GLAS, TSA, and selective temporal continual learning adapt graph models to unlabeled targets or evolving domains \cite{hong2026glas,qiao2025gcal,hsu2026tsa,liu2025selective}. They do not test a frozen transaction decision head under delayed fraud labels with a pending cohort. The backward-compatible representation literature addresses the frozen-consumer problem directly, with alignment and drift compensation \cite{shen2020backward,cai2023l2r,goswami2025qdc,vejendla2025driftadapter,bui2025hbct}. Our diagnostic is a fraud-specific acceptance test in that line, not a new theory. The delayed-label work of Dal Pozzolo et al. already motivates retraining on matured labels \cite{dalpozzolo2015delayed,dalpozzolo2018realistic}; our contribution is the matched-information comparison with encoder refresh.
+
+\subsection{Practical implications}
+
+A deployment team can use the protocol as a release checklist. Freeze the scoring time. Define the event and availability clocks. Compute features from the prefix. Exclude label-derived fields. Fit the threshold on matured validation data. Report average precision with prevalence and recall at the alert budget. When the graph is refreshed, compare the new scores with the old scores on a pending cohort or a shared anchor set. Block the update if the drift or the alert instability exceeds the validated threshold. Update the head on the label cadence. Treat full retraining as a separate, budgeted operation.
+
+Cold start is not a detail. On PaySim, 73 to 87 percent of test accounts had no prior graph history. The history baseline gained 0.492 AP over raw in the pooled contrast, while the full graph arm was 0.645 AP below history in mean AP. Degree is available for every account; neighbour labels are not. A coverage-aware gate is therefore not optional. The fusion should know whether an account has a graph neighbourhood before it uses one.
+
+The compatibility check is cheap. It needs a sample of shared accounts, the old and new embeddings, and the frozen head. It does not need test labels. It can run before the new encoder enters production. The reconstruction metric cannot replace it.
+
+\subsection{Open questions}
+
+Four questions remain. First, can a richer graph encoder, trained with a heterophily-aware objective, find utility where summary statistics do not? The compatibility problem would remain, but the utility question is open. Second, does the null hold on a dense production graph with observed confirmation times and investigation decisions? Only a data-owner collaboration can answer it. Third, can a validated reliability gate, trained on observable pre-decision signals, choose between the graph and no-graph arms better than a fixed policy? Fourth, how do fairness and regulatory constraints interact with refresh? A refresh that changes the alert distribution across customer groups needs a subgroup audit, not only an average metric.

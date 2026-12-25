@@ -1,0 +1,42 @@
+\documentclass[sn-mathphys]{sn-jnl}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{placeins}
+\usepackage{xcolor}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title[Point-in-Time Utility and Graph Refresh Compatibility]{Graph Refresh Is Not the Lever: Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection}
+
+\author[1]{\fnm{Zhappasbai} \sur{Parasat}}
+
+\affil[1]{\orgdiv{School of Artificial Intelligence and Data Science}, \orgname{Astana IT University}, \orgaddress{\street{55/11 Mangilik El Avenue}, \city{Astana}, \postcode{010000}, \country{Kazakhstan}}}
+
+\abstract{Graph neural networks are often fused with tabular models for fraud detection, but reported gains are hard to attribute: graph construction can use label-correlated signals, evaluation can be transductive, and refresh policies are rarely tested against a frozen head. We study a controlled one-million-transaction testbed, Elliptic, and PaySim under point-in-time evaluation. The protocol separates event time from label availability and scores pending transactions whose labels arrive late. Label-derived account fields add 8.9 average-precision points on synthetic data while the fixed alert budget barely moves. After removal, graph statistics do not beat a tuned gradient-boosted baseline on synthetic or PaySim data; degree alone is within 0.003 AP of history and adds nothing. Every Elliptic edge is same-step, so a two-step delay leaves no matured neighbour label; neighbour-label statistics are unavailable. A label-free structural block shows no consistent gain; a degree-preserving rewiring matches the observed graph. A dot-product graph autoencoder preserves edge reconstruction at 0.96 to 0.98 while an independent refresh collapses AP from 0.551 to 0.202 and alert retention from 1.000 to 0.075; an orthogonal rotation reproduces the drift; Procrustes removes it. On the pending cohort, a classifier-head update beats frozen in 14 of 15 cells, by a mean of 0.110 AP. Full retraining beats frozen in 10 of 15 cells but remains 0.049 AP below the head update; encoder refresh modes are below frozen. In these testbeds, graph refresh was not the lever; a compatible policy updates the head first and gates encoder updates on score drift and alert stability.}
+
+\keywords{Fraud detection, graph neural networks, label delay, point-in-time evaluation, representation compatibility, concept drift}
+
+\maketitle
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_protocol}
+\input{sections/04_methods}
+\input{sections/05_experiments}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_limitations}
+\input{sections/09_conclusion}
+\input{sections/statements}
+
+\bibliographystyle{sn-basic}
+\bibliography{refs}
+
+\end{document}

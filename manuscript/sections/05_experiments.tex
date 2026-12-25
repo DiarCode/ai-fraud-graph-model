@@ -1,0 +1,73 @@
+% Requires amsmath and booktabs, which are loaded by main.tex.
+\section{Experiments}
+\label{sec:experiments}
+
+The experiments instantiate the protocol on four corpora: one controlled synthetic corpus, one real evolving graph, and two simulated AML corpora. Table~\ref{tab:datasets} summarizes the datasets and Table~\ref{tab:evaluation} the evaluation design.
+
+\subsection{Datasets and roles}
+
+\textbf{Synthetic 1M.} The synthetic corpus contains 1,000,000 transactions and 17,143 frauds, a prevalence of 1.714 percent. It was delivered with the project artifact, and its generator is undocumented. We therefore treat it as a simulation and use it for controlled mechanism tests, not as evidence about production fraud. The quarterly fraud rate is stable in the delivered corpus, so the testbed cannot support a drift claim. It is the only testbed that contains label-derived profile fields and full-period aggregates, which makes it the testbed for the leakage decomposition. The graph combines the supplied explicit account links with behavioural co-occurrence edges formed within merchant-category and day groups, capped at 12 accounts per group and 400,000 edges. Snapshots are quarterly and use a trailing 90-day window. The label delay is 90 days, and the alert budget is 0.5 percent of test transactions. The supplied explicit edge list has no timestamp; we disclose that in Section~\ref{sec:limitations} and treat the graph as a controlled topology, not as a verified point-in-time edge stream.
+
+\textbf{Elliptic.} Elliptic contains 203,769 nodes, 234,355 edges, and 49 time steps \cite{weber2019elliptic}. Of 46,564 labelled nodes, 4,545 are illicit, a prevalence of 9.76 percent. Each node has a published feature vector, and the first 94 columns form the local block used in the sensitivity arm. The published features have documented construction problems \cite{safar2026elliptic}, so the local-only arm is reported alongside the full set. Every edge connects two nodes in the same time step; the maximum time difference is zero. This fact has a direct consequence for label-delay evaluation. With a two-step delay, no neighbour of a node at time $t$ can have a matured label at $t$, because every neighbour is also at time $t$. The neighbour-label rates used in the first version of this study are identically zero. We record the zero coverage and test a label-free structural block instead: degree, PageRank, local clustering, and k-core computed from the same-step graph at each node's time step. The rewired control is a degree-preserving double-edge swap within each time step. The five origins are steps 25, 30, 35, 40, and 45; each test window covers the next five steps, truncated at the final step. The alert budget is 5 percent of test nodes.
+
+\textbf{AMLworld.} IBM AMLworld HI-Small contains 5,078,345 transactions over 18 calendar days, with ten days carrying more than 100,000 transactions and a laundering prevalence of 0.1019 percent \cite{altman2023amlworld}. It is a simulated AML corpus, used as a controlled stress test. Three origins fall on days 4, 6, and 8, with three-day test blocks and a one-day label delay. The alert budget is 0.5 percent. The short horizon leaves few origins and few matured labels; the pilot is reported as inconclusive rather than as evidence for or against graph utility.
+
+\textbf{PaySim.} PaySim \cite{lopezrojas2016paysim} contains 6,362,620 transactions over 743 hourly steps, with 8,213 laundering transactions, a prevalence of 0.129 percent. It is a simulated mobile-money corpus. We use four origins at steps 200, 300, 400 and 500, a 24-step label delay, and 48-step test blocks. Only 12.8 to 26.8 percent of test accounts appear in the prior account graph, so the corpus is used as a cold-start stress test for graph coverage. The graph statistics in the main table divide by total degree. This attenuates the graph arm because unmatured neighbours contribute zero to the numerator while counting in the denominator. A matured-degree denominator is used in the synthetic pipeline; the full PaySim rerun is left to future work because the 6.3 million-row sweep is expensive. The no-gain conclusion is therefore conservative.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Datasets and roles. The prevalence is the positive share of the labelled or transaction-level evaluation set.}
+\label{tab:datasets}
+\begin{tabular}{@{}p{0.15\linewidth}p{0.26\linewidth}p{0.17\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Dataset & Size & Prevalence & Role \\
+\midrule
+Synthetic 1M & 1,000,000 transactions; 49,903 accounts; 7,411 explicit edges & 1.714\% & Controlled testbed; leakage audit; pending cohort \\
+Elliptic & 203,769 nodes; 234,355 same-step edges; 49 steps & 9.76\% labelled & Real evolving graph; label-free structural test \\
+AMLworld HI-Small & 5,078,345 transactions; 18 calendar days & 0.102\% & AML pilot; inconclusive \\
+PaySim & 6,362,620 transactions; 743 steps & 0.129\% & Cold-start graph coverage stress test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Licences and release}
+
+The synthetic corpus has no documented generator or licence; it is treated as a simulation and is not redistributed. The Elliptic mirror metadata lists MIT, but the original distribution terms must be verified before release; the data are used for research only. AMLworld is distributed under CDLA-Sharing-1.0 per the IBM repository, and the terms must be verified against the official source. PaySim is distributed under CC BY-SA 4.0. No raw data are redistributed; the release contains code, configurations, and derived splits.
+
+\subsection{Baselines and implementation}
+
+In the utility map, all tabular arms use LightGBM \cite{grinsztajn2022trees}. Within a testbed, every arm uses the same hyperparameters, so a contrast isolates the feature block. Synthetic and AMLworld arms use learning rate 0.05, 64 leaves, minimum child samples 50 (100 for AMLworld), feature fraction 0.9, bagging fraction 0.8, at most 1,500 trees (1,200 for AMLworld), and early stopping after 80 rounds (60 for AMLworld) on validation AP. Elliptic uses 48 leaves, minimum child samples 40, feature fraction 0.8, 1,200 trees, and early stopping after 60 rounds. The positive class weight is the negative-to-positive ratio in the training window. The utility map runs three tabular seeds (42, 43, 44).
+
+Graph arms add the blocks in Table~\ref{tab:ladder}. The synthetic graph block divides by matured-degree coverage. The Elliptic block is label-free. The PaySim block uses degree, matured-degree coverage, one- and two-hop matured fraud rate, and PageRank. The rewired controls are degree-preserving double-edge swaps: within each quarter for synthetic, within each time step for Elliptic, and across the account graph for PaySim. The synthetic graph uses the same explicit and behavioural edges as the earlier version; the difference is the denominator and the rewiring.
+
+The representation experiments use a two-layer graph convolutional autoencoder with 64 hidden units, trained for 40 epochs with AdamW at learning rate $10^{-3}$ and weight decay $10^{-4}$ on positive edges and an equal number of uniformly sampled non-edges. The head is a logistic regression with balanced class weights and at most 1,000 iterations. The synthetic compatibility head uses the 10 account aggregates that remain after removing label-derived fields; Elliptic uses the first 20 feature columns. Account features are standardized before the synthetic autoencoder and head. Encoder fits take 5.8 to 6.1 seconds in the refresh experiments; head fits take about 0.16 seconds. The encoder used PyTorch's MPS backend when available and the CPU otherwise. Tabular fit times and peak memory were not instrumented.
+
+\subsection{Evaluation protocol}
+
+Table~\ref{tab:evaluation} lists origins, test units, delays, and budgets. At each origin, training uses records before the validation window, validation uses the last matured block, and test uses the future window or the pending cohort. No test label is used before scoring. AP is reported with prevalence, and recall and precision at the budget are computed from the top-$k$ list. The synthetic utility contrasts use the paired 7-day moving-block bootstrap with 1,000 resamples and three seeds. PaySim uses 24-step blocks with 200 resamples. Elliptic windows contain five steps, too few for a stable block bootstrap, so the paper reports per-origin values and per-seed values. AMLworld is reported as a pilot. AP is not pooled across testbeds.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Evaluation design. Utility experiments use a future test window. Refresh experiments score the pending cohort $\mathcal{P}_\tau$ at $\tau$ and evaluate after the labels mature. PaySim uses one seed; the matured-degree rerun is left to future work, and its total-degree denominator makes the no-gain conclusion conservative.}
+\label{tab:evaluation}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Testbed & Origins & Test unit & Label delay & Budget & Seeds \\
+\midrule
+Synthetic utility & 3 quarters & 90 days & 90 days & 0.5\% & 3 \\
+Synthetic leakage & 3 quarters & 90 days & 90 days & 0.5\% & 3 \\
+Elliptic utility & 5 steps & next 5 steps & 2 steps & 5\% & 3 \\
+Elliptic refresh & 5 steps & pending cohort & 2 steps & 5\% & 3 \\
+AMLworld & 3 days & 3 days & 1 day & 0.5\% & 1 \\
+PaySim & 4 steps & 48 steps & 24 steps & 0.5\% & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scope}
+
+The experiments are designed to test four claims: whether label-derived fields and full-period aggregates inflate AP relative to a point-in-time feature set; whether causal graph statistics add decision value over the tabular ladder, with a valid label-free test on Elliptic; whether a reconstruction-preserving refresh changes a frozen head's scores and alert list on a pending cohort; and whether a head update on matured labels is a lower-cost adaptation than an encoder refresh under the same information set. They do not test a graph neural network in the utility map, a fitted reliability gate, or external card-transaction transfer beyond the cold-start stress test on PaySim.
