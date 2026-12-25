@@ -2,7 +2,7 @@
 
 Corrected experiments for *Graph Refresh Is Not the Lever: Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection*.
 
-This folder implements the fixes from the independent audit. The original audit and audited artifacts remain in the project workspace; this folder is the corrected evidence package.
+This folder implements the fixes from the independent audit. The original audit registry is at `../AUDIT_ISSUE_REGISTRY_ORIGINAL.csv`; every issue is mapped to its revision status in `RESPONSE_TO_AUDIT.md`. This folder is the corrected evidence package.
 
 ## What changed
 

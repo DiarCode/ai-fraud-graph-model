@@ -22,4 +22,6 @@ SOFTWARE.
 
 This license applies to the source code in this repository. It does not apply
 to the datasets, which remain under the terms set by their original providers,
-or to the manuscript text and figures, which follow the journal's policy.
+or to the manuscript text and figures, which follow the journal's policy. The
+Springer Nature template files `sn-jnl.cls` and `sn-basic.bst` are third-party
+files and remain under the template's terms.

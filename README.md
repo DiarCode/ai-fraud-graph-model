@@ -25,7 +25,7 @@ The study separates event time from label availability, builds features from cau
 | A dot-product graph autoencoder preserves edge reconstruction at **0.96 to 0.98** while a point-in-time refresh collapses AP from **0.551 to 0.201** and alert retention from **1.000 to 0.075**. Orthogonal rotation reproduces the drift; Procrustes removes it. | Tables 14 and 15, `results/exp2_compat_elliptic_v2_results.csv` |
 | On the pending cohort, a classifier-head update beats frozen in **14 of 15** cells, by a mean of **0.110 AP**, at zero encoder compute. Full retraining beats frozen in 10 of 15 cells but remains **0.049 AP** below the head update on the mean. Encoder refresh modes are below frozen. | Table 15, `results/exp3_adapt_elliptic_v2_results.csv` |
 
-The paper is a Q2 empirical study. It does not introduce a new graph architecture, a new point-in-time protocol, or a new compatibility theory. Its contributions are the pending-cohort interface test, the cross-testbed conditional utility map, the label-free Elliptic diagnostic, and the matched-information head-versus-encoder comparison.
+The paper is an empirical and methodological study. It does not introduce a new graph architecture, a new point-in-time protocol, or a new compatibility theory. Its contributions are the pending-cohort interface test, the cross-testbed conditional utility map, the label-free Elliptic diagnostic, and the matched-information head-versus-encoder comparison.
 
 ---
 
@@ -106,7 +106,7 @@ The expected layout and public sources are in [`code/data/README.md`](code/data/
 | PaySim | Cold-start mobile-money stress test | https://www.kaggle.com/datasets/mtalaltariq/paysim-data |
 | AMLworld HI-Small | AML pilot, inconclusive | Original: https://github.com/IBM/AML-Data ; mirror used: https://huggingface.co/datasets/OsamaMIT/IBM-AML-HI |
 
-The authors did not independently verify the licence terms of the public datasets and do not redistribute the raw data. Users must consult the original providers. The MIT licence in this repository covers the code only; it does not cover the datasets or the manuscript text.
+The author did not independently verify the licence terms of the public datasets and does not redistribute the raw data. Users must consult the original providers. The MIT licence in this repository covers the code only; it does not cover the datasets or the manuscript text.
 
 ### Reproduce
 
@@ -154,7 +154,7 @@ pdflatex main.tex
 This project uses public research data. It does not redistribute raw data.
 
 - **Elliptic** is the Bitcoin transaction graph of Weber et al. (KDD 2019 workshop). The local copy came from a public mirror. The original distribution terms were not independently verified.
-- **PaySim** is the mobile-money simulator of Lopez-Rojas et al. (EMSS 2016). A public copy is available at the Kaggle link above. The local file has 6,362,620 rows, 8,213 frauds, and 743 steps.
+- **PaySim** is the mobile-money simulator of Lopez-Rojas et al. (EMSS 2016). A public copy is available at the Kaggle link above. The local file has 6,362,620 rows, 8,213 frauds, and 743 steps. It is used in the main utility map with four origins, five arms, and 200 bootstrap resamples. The optional matured-degree sensitivity is a robustness check, not part of the reported claims.
 - **AMLworld HI-Small** is the IBM synthetic AML corpus of Altman et al. (NeurIPS 2023). The original is available from the IBM AML-Data repository.
 - **Synthetic 1M** is a project-provided simulator with an undocumented generator. It is treated as a simulation, not as real customer data, and is not redistributed.
 
@@ -174,7 +174,7 @@ A DOI can be added after the repository is archived.
 
 ## Licence
 
-The code in this repository is released under the MIT License. See [`LICENSE`](LICENSE). The MIT License does not apply to the datasets or to the manuscript text and figures, which remain subject to their own terms and the journal's policy.
+The code in this repository is released under the MIT License. See [`LICENSE`](LICENSE). The MIT License does not apply to the datasets or to the manuscript text and figures, which remain subject to their own terms and the journal's policy. The Springer Nature manuscript template files `sn-jnl.cls` and `sn-basic.bst` are third-party files and remain under the template's terms.
 
 ---
 

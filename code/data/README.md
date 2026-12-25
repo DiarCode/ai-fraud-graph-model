@@ -13,7 +13,7 @@ Set `PIT_DATA_ROOT` to the folder that contains both `code_and_dataset/` and `an
 
 ## Licence position
 
-The authors did **not** independently verify the licence terms of Elliptic, PaySim, or AMLworld. The terms are set by the original providers. Users must consult the original providers and comply with their terms. No raw data are included in this repository or in the manuscript artifact. The MIT licence in this repository covers the code only.
+The author did **not** independently verify the licence terms of Elliptic, PaySim, or AMLworld. The terms are set by the original providers. Users must consult the original providers and comply with their terms. No raw data are included in this repository or in the manuscript artifact. The MIT licence in this repository covers the code only.
 
 ## Checks after download
 
