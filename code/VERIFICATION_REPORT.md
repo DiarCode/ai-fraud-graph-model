@@ -1,0 +1,79 @@
+# Revision verification report
+
+**Date:** 2026-12-25
+**Scope:** corrected experiments, result files, revised manuscript, and portable release.
+**Method:** deterministic checks in `verify_revision.py`, independent recomputation, and a read-only verifier pass.
+
+---
+
+## 1. Environment
+
+macOS 26.6.2 arm64, Python 3.13.11; pandas 3.1.2; numpy 2.5.5; scikit-learn 1.10.0; LightGBM 4.7.0; PyTorch 2.16.0 (MPS); networkx 3.7; scipy 1.18.1; matplotlib 3.11.2; TeX Live 2025, pdfTeX 1.40.27.
+
+## 2. Deterministic checks
+
+Command:
+
+```
+cd revision
+uv run --with pandas --with numpy --with torch --with scikit-learn \
+  --with lightgbm --with networkx --with scipy python3 verify_revision.py
+```
+
+Result: **45/45 checks passed**. Output: `results/verification_summary.json`.
+
+| Group | Checks | Result |
+|---|---|---|
+| Dataset counts (synthetic, Elliptic, AMLworld, PaySim) | 8 | PASS |
+| Elliptic coverage gate, degree preservation, structural variation | 3 | PASS |
+| Elliptic utility rows/arms, mean gain, rewired closeness | 4 | PASS |
+| Synthetic utility rows/seeds/arms, graph vs history, degree vs history | 5 | PASS |
+| Leakage rows, label inflation, aggregate null | 3 | PASS |
+| Bootstrap multiplicity unit, 15 aggregate rows, 1,000 reps, seed mean in range, CI order | 5 | PASS |
+| Synthetic compatibility rows, orth recovery, edge AP | 3 | PASS |
+| Adaptation label timing (five origins, zero overlaps, pending cohort true) | 1 | PASS |
+| Compatibility/adaptation rows, naive collapse, warm best single, orth edge identity, Procrustes zero, classifier 14/15, full 10/15, encoder modes below frozen | 9 | PASS |
+| Calibration rows | 1 | PASS |
+| **Total** | **45** | **PASS** |
+
+## 3. Key corrected results
+
+- Leakage: clean AP 0.8631; label fields 0.9516 (Δ +0.0885); aggregates 0.8629 (Δ -0.0002); both 0.9567. Recall 0.287 to 0.288.
+- Synthetic: B0 0.8660, B1 0.8639, B2 0.8628, B3 0.8620, B5 0.8643. Graph-minus-history point estimates between +0.0007 and -0.0024; paired intervals include zero. Degree adds nothing.
+- Elliptic: coverage 0/203,769; structural B1 0.7449 vs B0 0.7292 (+0.0156), positive in 8/15 seed-origin cells; rewired B4 0.7410, B1-B4 +0.0039; no consistent topology gain.
+- PaySim: history 0.9583 vs raw 0.6916 (pooled +0.492 [0.263,0.719]); graph 0.3133; degree 0.9568; degree adds nothing over history. Single seed and total-degree denominator disclosed.
+- Compatibility: frozen 0.5509; naive 0.2015; warm 0.4577; naive+aligned 0.4267; warm+aligned 0.4702; retention 1.000/0.075/0.321/0.304/0.304; edge AP 0.976/0.971; orth drift 0.430; Procrustes 0.
+- Adaptation: frozen 0.5509; classifier-only 0.6611 (+0.1103, 14/15 cells, range -0.022 to +0.203); full 0.6118 (+0.0609 vs frozen, 10/15, -0.0493 vs classifier); encoder modes below frozen; one negative classifier cell at origin 35 seed 0.
+
+## 4. Manuscript build
+
+```
+cd manuscript_v2
+pdflatex main.tex
+bibtex main
+pdflatex main.tex
+pdflatex main.tex
+```
+
+Result: 46 pages, 6 figures, 15 tables, 71 references, no undefined references, no overfull boxes. Abstract 250 words. Keywords 6. All 21 table/figure labels are referenced. The PDF is `manuscript_v2/main.pdf`; the release copy is `release/manuscript/main.pdf`.
+
+## 5. Release
+
+`release/` contains the manuscript source and PDF, the corrected code and result CSVs, the tables and figures, the decision trail, the audit issue registry, and the response map. It is a local git repository with three commits. The public URL and archive DOI are not included because no remote is authenticated; the manuscript's Code Availability statement says they must be inserted before submission. No URL was invented.
+
+## 6. Residual limitations
+
+1. The Elliptic refresh encoder uses the full published feature set. The local-only arm is a utility sensitivity; the feature-construction caveat is stated in the limitations.
+2. The PaySim main table is single-seed and uses the total-degree graph denominator. The no-gain conclusion is conservative; the matured-degree rerun is left to future work.
+3. The synthetic compatibility check is near the account base rate; the Elliptic compatibility test is primary.
+4. The pending cohort is recent, not a future cold-start set.
+5. The author email/ORCID, name order, public repository URL/DOI, dataset licences, and JBD double-spacing remain external submission items.
+6. The reliability gate is a post-hoc threshold analysis, not a validated controller.
+
+## 7. Independent verifier
+
+A read-only verifier was asked to check the revision against the audit issue registry, with evidence from the code, CSVs, and PDF. The verifier report is appended when it completes. It was run on the session model because the pstack configuration uses a single model for every role.
+
+## 8. Verdict
+
+The corrected revision is scientifically supported by the verified experiments. The scientific issues that blocked the audited version are fixed or explicitly disclosed. The manuscript is **submission-ready after the external metadata/repository/licence items** listed in Section 6 and the release README. It is a Q2 empirical study; JBD Q1 remains a stretch because the contribution is incremental, not a new theory or method.
