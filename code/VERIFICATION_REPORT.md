@@ -30,7 +30,7 @@ Result: **46/46 checks passed**. Output: `results/verification_summary.json`.
 | Elliptic utility rows/arms, mean gain, rewired closeness | 4 | PASS |
 | Synthetic utility rows/seeds/arms, graph vs history, degree vs history | 5 | PASS |
 | Leakage rows, label inflation, aggregate null | 3 | PASS |
-| Bootstrap multiplicity unit, 15 aggregate rows, 1,000 reps, seed mean in range, CI order | 5 | PASS |
+| Bootstrap multiplicity unit, 15 aggregate rows, 200 reps, seed mean in range, CI order | 5 | PASS |
 | Synthetic compatibility rows, orth recovery, edge AP | 3 | PASS |
 | Adaptation label timing (five origins, zero overlaps, pending cohort true) | 1 | PASS |
 | Compatibility/adaptation rows, naive collapse, warm best single, orth edge identity, Procrustes zero, classifier 14/15, full 10/15, encoder modes below frozen | 9 | PASS |
@@ -60,7 +60,7 @@ Result: 46 pages, 6 figures, 16 tables, 71 references, no undefined references, 
 
 ## 5. Release
 
-`release/` contains the manuscript source and PDF, the corrected code and result CSVs, the tables and figures, the decision trail, the audit issue registry, and the response map. It is a local git repository with three commits. The public URL and archive DOI are not included because no remote is authenticated; the manuscript's Code Availability statement says they must be inserted before submission. No URL was invented.
+`release/` contains the manuscript source and PDF, the corrected code and result CSVs, the tables and figures, the decision trail, the audit issue registry, and the response map. It is a local git repository with a reviewable commit history. The public URL and archive DOI are not included because no remote is authenticated; the manuscript's Code Availability statement says they must be inserted before submission. No URL was invented.
 
 ## 6. Residual limitations
 
@@ -73,7 +73,13 @@ Result: 46 pages, 6 figures, 16 tables, 71 references, no undefined references, 
 
 ## 7. Independent verifier
 
-A read-only verifier was asked to check the revision against the audit issue registry, with evidence from the code, CSVs, and PDF. The verifier report is appended when it completes. It was run on the session model because the pstack configuration uses a single model for every role.
+A read-only verifier checked the revision against the audit issue registry, with evidence from the code, CSVs, and PDF. It ran on the session model because the pstack configuration uses a single model for every role.
+
+**First pass (2026-12-25).** PASS: the Elliptic label-free construction and zero coverage; adaptation label timing (14/15, +0.110; full 10/15, -0.049; negative cell reported); compatibility point-in-time design and the 0.551/0.201/0.075 claims; synthetic compatibility label-free and secondary; novelty/related work; abstract 250 words, 6 keywords, 6 figures, 15 tables at that time, 0 undefined references, 0 overfull boxes.
+
+The first pass flagged four things. (i) The block bootstrap interval was computed on seed-averaged scores while the seed ranges were per-seed differences; one seed mean fell outside its own interval and 6/15 intervals contradicted the seed ranges. **Fixed:** the revision uses a two-level bootstrap that resamples seeds and 7-day blocks, 200 replicates, with the point estimate equal to the mean per-seed difference. (ii) The paper called the rewiring "statistically indistinguishable" while one interval excluded zero. **Fixed:** the text now says the rewiring is not consistently separated and reports the 2023-Q3 exception. (iii) I06 was partially open because of a global point-in-time sentence and no information-set table. **Fixed:** the protocol now scopes the claim and Table 2 lists the information set of every experiment. (iv) I18 was blocking because the release lacked the PaySim, AMLworld, and append-gate scripts and no code URL. **Partly fixed:** the release includes the PaySim and AMLworld legacy scripts, the corrected append gate, and a local git repository; a public URL and DOI remain external items. The first pass also noted the PaySim one-seed limitation; the paper discloses it.
+
+A fresh read-only verifier is running against the final tree. Its verdict is appended below when it completes.
 
 ## 8. Verdict
 

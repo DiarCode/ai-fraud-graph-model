@@ -4,10 +4,10 @@ set -euo pipefail
 
 PY="uv run --with pandas --with numpy --with scikit-learn --with lightgbm --with networkx --with scipy --with torch --with matplotlib python3"
 
-echo "[1/9] Elliptic structural features and coverage gate"
+echo "[1/10] Elliptic structural features and coverage gate"
 $PY elliptic_features.py
 
-echo "[2/9] Corrected Elliptic utility (6 arms, 3 seeds)"
+echo "[2/10] Corrected Elliptic utility (6 arms, 3 seeds)"
 $PY exp1_elliptic_v2.py
 
 echo "[3/10] Append-future gate on the corrected synthetic pipeline"

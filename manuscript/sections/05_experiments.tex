@@ -46,7 +46,7 @@ The representation experiments use a two-layer graph convolutional autoencoder w
 
 \subsection{Evaluation protocol}
 
-Table~\ref{tab:evaluation} lists origins, test units, delays, and budgets. At each origin, training uses records before the validation window, validation uses the last matured block, and test uses the future window or the pending cohort. No test label is used before scoring. AP is reported with prevalence, and recall and precision at the budget are computed from the top-$k$ list. The synthetic utility contrasts use the paired 7-day moving-block bootstrap with 1,000 resamples and three seeds. PaySim uses 24-step blocks with 200 resamples. Elliptic windows contain five steps, too few for a stable block bootstrap, so the paper reports per-origin values and per-seed values. AMLworld is reported as a pilot. AP is not pooled across testbeds.
+Table~\ref{tab:evaluation} lists origins, test units, delays, and budgets. At each origin, training uses records before the validation window, validation uses the last matured block, and test uses the future window or the pending cohort. No test label is used before scoring. AP is reported with prevalence, and recall and precision at the budget are computed from the top-$k$ list. The synthetic utility contrasts use the two-level seed-and-block bootstrap with 200 replicates and three seeds. PaySim uses 24-step blocks with 200 resamples. Elliptic windows contain five steps, too few for a stable block bootstrap, so the paper reports per-origin values and per-seed values. AMLworld is reported as a pilot. AP is not pooled across testbeds.
 
 \begin{table}[t]
 \centering

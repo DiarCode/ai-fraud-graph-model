@@ -65,7 +65,7 @@ The scope is bounded. The null utility result is conditional on sparse or censor
 \centering
 \footnotesize
 \setlength{\tabcolsep}{1.5pt}
-\caption{Comparison of representative lines of work. Protocol records leakage control and refresh handling. NR means not reported or not located. Sup.\ supervised; unsup.\ unsupervised; self-sup.\ self-supervised; feat.\ node features; adapt.\ adaptation; PIT point-in-time. PaySim is the cold-start stress test of this study.}
+\caption{Comparison of representative lines of work. Protocol records leakage control and refresh handling. NR means not reported or not located. Sup.\ supervised; unsup.\ unsupervised; self-sup.\ self-supervised; feat.\ node features; adapt.\ adaptation; PIT point-in-time labels and edges. The Elliptic refresh in this study inherits the dataset's opaque feature-construction caveat. PaySim is the cold-start stress test of this study.}
 \label{tab:related}
 \begin{tabular}{@{}p{0.17\linewidth}p{0.13\linewidth}p{0.14\linewidth}p{0.23\linewidth}p{0.23\linewidth}p{0.05\linewidth}@{}}
 \toprule
@@ -90,7 +90,7 @@ BRIGHT \cite{lu2022bright} & Graph + feat. & Sup. & E-commerce transactions & PI
 Spade \cite{jiang2022spade} & Evolving graph & Unsup. & Transaction streams & temporal / incremental & NR \\
 Shen et al.\ \cite{shen2020backward} & Embeddings & Sup. & Face retrieval & backward compatibility & NR \\
 Dal Pozzolo et al.\ \cite{dalpozzolo2015delayed} & Tabular & Sup. & Card transactions & delayed labels / retrain & NR \\
-This study & Graph stats + tabular & Head sup.; encoder label-free & Synthetic, Elliptic, PaySim, AMLworld & PIT; pending cohort; rewiring / gated refresh & Ours \\
+This study & Graph stats + tabular & Head sup.; encoder label-free & Synthetic, Elliptic, PaySim, AMLworld & PIT labels/edges; pending cohort; rewiring / gated refresh & Ours \\
 \bottomrule
 \end{tabular}
 \end{table}

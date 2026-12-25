@@ -11,10 +11,10 @@
 release/
   manuscript/        revised manuscript source, PDF, tables, figures, refs
   code/              corrected experiments, results, decision trail, checks
-  AUDIT_ISSUE_REGISTRY.csv  independent audit findings and their disposition
+  AUDIT_ISSUE_REGISTRY_ORIGINAL.csv  original audit findings; disposition in code/RESPONSE_TO_AUDIT.md
 ```
 
-The audited original is not included. The audit lives in `../AUDIT_2026-12-24/` in the project workspace.
+The audited original is not included. The original audit registry is `AUDIT_ISSUE_REGISTRY_ORIGINAL.csv`; the disposition map is `code/RESPONSE_TO_AUDIT.md`.
 
 ## The corrected study in one page
 
@@ -30,7 +30,7 @@ The corrected results are:
 - Label-derived account fields add 0.0885 AP on the synthetic testbed; full-period aggregates add about zero.
 - Synthetic graph statistics do not beat the tabular baseline. Graph-minus-history point estimates are between +0.0007 and -0.0024 AP; the 2023-Q3 interval excludes zero with the graph below history, and the later origins include zero. Degree adds nothing over history.
 - Elliptic label-free structural features add 0.0156 AP on the mean, positive in 8 of 15 seed-origin cells and concentrated at one origin with an unstable baseline. A degree-preserving rewiring matches the observed graph.
-- A dot-product graph autoencoder preserves edge reconstruction at 0.96 to 0.98 while a naive point-in-time refresh lowers AP from 0.551 to 0.202 and alert retention from 1.000 to 0.075. An orthogonal rotation reproduces the drift; Procrustes removes it.
+- A dot-product graph autoencoder preserves edge reconstruction at 0.96 to 0.98 while a naive point-in-time refresh lowers AP from 0.551 to 0.201 and alert retention from 1.000 to 0.075. An orthogonal rotation reproduces the drift; Procrustes removes it.
 - On the pending cohort, a classifier-head update beats frozen in 14 of 15 cells, by a mean of 0.110 AP, at zero encoder compute. Full retraining beats frozen in 10 of 15 cells but remains 0.049 AP below the head update on the mean. Encoder refresh modes are below frozen.
 
 ## Build the manuscript
@@ -60,7 +60,7 @@ The reference environment is macOS arm64, Python 3.13.11, pandas 3.1.2, numpy 2.
 
 `code/verify_revision.py` runs 46 deterministic checks: dataset counts, the Elliptic coverage gate, the append-future gate, degree preservation, label timing, bootstrap multiplicity, metric consistency, and the main result predicates. All 46 pass. The output is `code/results/verification_summary.json`.
 
-The independent audit's issue registry is `AUDIT_ISSUE_REGISTRY.csv`. `code/RESPONSE_TO_AUDIT.md` maps each audit issue to its revision status.
+The original audit registry is `AUDIT_ISSUE_REGISTRY_ORIGINAL.csv`. `code/RESPONSE_TO_AUDIT.md` maps each audit issue to its revision status.
 
 ## Before submission
 
