@@ -2,13 +2,13 @@
 
 Corrected experiments for *Graph Refresh Is Not the Lever: Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection*.
 
-This folder implements the fixes from the independent audit in `../AUDIT_2026-12-24/`. The audited originals remain in `../manuscript/` and `../analysis/impl/`; this folder is the revised evidence package.
+This folder implements the fixes from the independent audit. The original audit and audited artifacts remain in the project workspace; this folder is the corrected evidence package.
 
 ## What changed
 
 1. **Elliptic graph experiment.** All 234,355 Elliptic edges are same-step. Under a 2-step label delay no neighbour label is matured at a node's decision time, so the old neighbour-label rates were identically zero. The revision records that diagnostic and replaces the old graph block with label-free structural features: degree, PageRank, local clustering, and k-core on the same-step graph at each node's time step. The rewired control is a degree-preserving double-edge swap within each time step. The result is reported as a weak/ambiguous structural effect, not a topology effect.
 2. **Adaptation.** The old classifier-only/full/oracle heads were trained on labels matured by the end of the test window, including test-window labels. The revision uses a decision time `tau`, a frozen pipeline at `tau - 5`, an updated pipeline at `tau`, and the pending cohort `tau - 2 < t <= tau` as the test set. No test label enters any deployable training set; the oracle is the only exception and is labelled as such.
-3. **Bootstrap.** The old synthetic bootstrap collapsed duplicate block draws through `isin`. The revision resamples block row indices with replacement, so a block drawn twice contributes its rows twice. Seed-averaged scores and the seed range are both reported.
+3. **Bootstrap.** The old synthetic bootstrap collapsed duplicate block draws through `isin`. The revision resamples block row indices with replacement, so a block drawn twice contributes its rows twice. The revision uses a two-level bootstrap that resamples seeds and 7-day blocks; the point estimate is the mean of the three per-seed differences.
 4. **Synthetic compatibility.** The old encoder/head features included `matured_fraud`/`matured_rate` built from labels not matured at the origin. The revision removes all label-derived features, standardizes the account features, and reports two seeds. The synthetic check is secondary; the Elliptic compatibility test is primary.
 5. **Rate denominator.** The synthetic graph block divides by the number of matured neighbours and reports matured-degree coverage, instead of dividing by total degree with pending labels counted as zero.
 6. **PaySim robustness.** The main table retains the original total-degree denominator, which attenuates the graph arm. The revision discloses this limitation. A matured-degree, multi-seed PaySim rerun is left to future work because the 6.3 million-row sweep is expensive; the included `paysim_v2_sensitivity.py` is an optional one-seed check.
@@ -17,7 +17,7 @@ This folder implements the fixes from the independent audit in `../AUDIT_2026-12
 ## Layout
 
 ```
-revision/
+code/
   config.py                  paths and protocol constants
   common.py                  Elliptic loader, GAE, Procrustes, heads, metrics
   synth_features.py          corrected synthetic features and graph block
@@ -65,7 +65,7 @@ Install with `pip install -r requirements.txt` or use `uv run --with ...`.
 ## Run
 
 ```
-cd revision
+cd code
 bash run_all.sh
 ```
 
