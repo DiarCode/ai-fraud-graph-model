@@ -20,11 +20,12 @@ uv run --with pandas --with numpy --with torch --with scikit-learn \
   --with lightgbm --with networkx --with scipy python3 verify_revision.py
 ```
 
-Result: **45/45 checks passed**. Output: `results/verification_summary.json`.
+Result: **46/46 checks passed**. Output: `results/verification_summary.json`.
 
 | Group | Checks | Result |
 |---|---|---|
 | Dataset counts (synthetic, Elliptic, AMLworld, PaySim) | 8 | PASS |
+| Append-future gate (333,723 rows x 20; 35,016 nodes; zero difference) | 1 | PASS |
 | Elliptic coverage gate, degree preservation, structural variation | 3 | PASS |
 | Elliptic utility rows/arms, mean gain, rewired closeness | 4 | PASS |
 | Synthetic utility rows/seeds/arms, graph vs history, degree vs history | 5 | PASS |
@@ -34,12 +35,12 @@ Result: **45/45 checks passed**. Output: `results/verification_summary.json`.
 | Adaptation label timing (five origins, zero overlaps, pending cohort true) | 1 | PASS |
 | Compatibility/adaptation rows, naive collapse, warm best single, orth edge identity, Procrustes zero, classifier 14/15, full 10/15, encoder modes below frozen | 9 | PASS |
 | Calibration rows | 1 | PASS |
-| **Total** | **45** | **PASS** |
+| **Total** | **46** | **PASS** |
 
 ## 3. Key corrected results
 
 - Leakage: clean AP 0.8631; label fields 0.9516 (Δ +0.0885); aggregates 0.8629 (Δ -0.0002); both 0.9567. Recall 0.287 to 0.288.
-- Synthetic: B0 0.8660, B1 0.8639, B2 0.8628, B3 0.8620, B5 0.8643. Graph-minus-history point estimates between +0.0007 and -0.0024; paired intervals include zero. Degree adds nothing.
+- Synthetic: B0 0.8660, B1 0.8639, B2 0.8628, B3 0.8620, B5 0.8643. Graph-minus-history point estimates between +0.0007 and -0.0024; the 2023-Q3 interval excludes zero with the graph below history, and the later origins include zero. Degree adds nothing. The two-level bootstrap resamples seeds and blocks, 200 replicates.
 - Elliptic: coverage 0/203,769; structural B1 0.7449 vs B0 0.7292 (+0.0156), positive in 8/15 seed-origin cells; rewired B4 0.7410, B1-B4 +0.0039; no consistent topology gain.
 - PaySim: history 0.9583 vs raw 0.6916 (pooled +0.492 [0.263,0.719]); graph 0.3133; degree 0.9568; degree adds nothing over history. Single seed and total-degree denominator disclosed.
 - Compatibility: frozen 0.5509; naive 0.2015; warm 0.4577; naive+aligned 0.4267; warm+aligned 0.4702; retention 1.000/0.075/0.321/0.304/0.304; edge AP 0.976/0.971; orth drift 0.430; Procrustes 0.
@@ -55,7 +56,7 @@ pdflatex main.tex
 pdflatex main.tex
 ```
 
-Result: 46 pages, 6 figures, 15 tables, 71 references, no undefined references, no overfull boxes. Abstract 250 words. Keywords 6. All 21 table/figure labels are referenced. The PDF is `manuscript_v2/main.pdf`; the release copy is `release/manuscript/main.pdf`.
+Result: 46 pages, 6 figures, 16 tables, 71 references, no undefined references, no overfull boxes. Abstract 250 words. Keywords 6. All 22 table/figure labels are referenced. The PDF is `manuscript_v2/main.pdf`; the release copy is `release/manuscript/main.pdf`.
 
 ## 5. Release
 

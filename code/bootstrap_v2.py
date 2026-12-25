@@ -1,18 +1,17 @@
-"""Correct paired moving-block bootstrap for the synthetic utility revision.
+"""Two-level paired bootstrap for the synthetic utility revision.
 
-Blocks are 7 consecutive observed days.  A draw concatenates the row indices
-of every selected block, so a block drawn twice contributes its rows twice.
-The point estimate uses seed-averaged scores; the seed range of the paired
-difference is reported next to the interval.
+Each replicate draws three seeds with replacement and, within each drawn
+seed, resamples 7-day blocks with replacement.  The percentile interval
+therefore includes both seed and test-window variation.  The point estimate
+is the mean of the three per-seed paired differences.
 """
 import numpy as np
 import pandas as pd
-from sklearn.metrics import average_precision_score
 
 from config import RESULTS, ALERT_TXN
 
 BLOCK_DAYS = 7
-REPS = 1000
+REPS = 200
 CONTRASTS = [
     ("B1_history", "B0_raw"),
     ("B2_graph", "B1_history"),
@@ -23,7 +22,6 @@ CONTRASTS = [
 
 
 def ap_fast(y, p):
-    """Step-weighted average precision without sklearn call overhead."""
     order = np.argsort(-p)
     ys = y[order]
     tp = np.cumsum(ys)
@@ -40,49 +38,51 @@ def r_at_k(y, p):
 def main():
     df = pd.read_csv(RESULTS / "exp1_synthetic_v2_scores.csv.gz", parse_dates=["timestamp"])
     df["day"] = df["timestamp"].dt.floor("D")
-    rows = []
     rng = np.random.default_rng(42)
+    rows = []
     for origin, d in df.groupby("origin"):
         days = np.array(sorted(d["day"].unique()))
         blocks = [days[i:i + BLOCK_DAYS] for i in range(0, len(days), BLOCK_DAYS)]
         for arm, base in CONTRASTS:
+            per_seed = []
             for seed in sorted(d["seed"].unique()):
                 a = d[(d.seed == seed) & (d.arm == arm)]
                 b = d[(d.seed == seed) & (d.arm == base)]
                 j = a.merge(b, on="transaction_id", suffixes=("_a", "_b"))
-                if len(j) == 0:
-                    continue
-                dap = ap_fast(j["y_a"].values, j["p_a"].values) - ap_fast(j["y_b"].values, j["p_b"].values)
-                dr = r_at_k(j["y_a"].values, j["p_a"].values) - r_at_k(j["y_b"].values, j["p_b"].values)
-                rows.append(dict(origin=origin, arm=arm, baseline=base, seed=int(seed),
-                                 d_ap=float(dap), d_rk=float(dr)))
-            # Seed-averaged scores for the interval.
-            a = d[d.arm == arm].groupby("transaction_id").agg(y=("y", "first"), p=("p", "mean"), day=("day", "first")).reset_index()
-            b = d[d.arm == base].groupby("transaction_id").agg(y=("y", "first"), p=("p", "mean"), day=("day", "first")).reset_index()
-            j = a.merge(b, on="transaction_id", suffixes=("_a", "_b"))
-            j["day"] = pd.to_datetime(j["day_a"]).dt.floor("D")
-            pos_by_day = {day: np.flatnonzero(j["day"].values == day) for day in days}
+                j["day"] = pd.to_datetime(j["timestamp_a"]).dt.floor("D")
+                pos_by_day = {day: np.flatnonzero(j["day"].values == day) for day in days}
+                per_seed.append({
+                    "y_a": j["y_a"].values, "p_a": j["p_a"].values,
+                    "y_b": j["y_b"].values, "p_b": j["p_b"].values,
+                    "pos_by_day": pos_by_day,
+                })
+            seed_vals = [ap_fast(s["y_a"], s["p_a"]) - ap_fast(s["y_b"], s["p_b"]) for s in per_seed]
+            seed_rk = [r_at_k(s["y_a"], s["p_a"]) - r_at_k(s["y_b"], s["p_b"]) for s in per_seed]
             daps, drs = [], []
             for _ in range(REPS):
-                pick = rng.integers(0, len(blocks), len(blocks))
-                idx = np.concatenate([pos_by_day[day] for b in pick for day in blocks[b]])
-                yt = j["y_a"].values[idx]
-                if yt.sum() < 5:
-                    continue
-                daps.append(ap_fast(yt, j["p_a"].values[idx])
-                            - ap_fast(yt, j["p_b"].values[idx]))
-                drs.append(r_at_k(yt, j["p_a"].values[idx]) - r_at_k(yt, j["p_b"].values[idx]))
+                seed_pick = rng.integers(0, len(per_seed), len(per_seed))
+                rep_ap, rep_rk = [], []
+                for si in seed_pick:
+                    s = per_seed[si]
+                    pick = rng.integers(0, len(blocks), len(blocks))
+                    idx = np.concatenate([s["pos_by_day"][day] for b in pick for day in blocks[b]])
+                    if s["y_a"][idx].sum() < 5:
+                        continue
+                    rep_ap.append(ap_fast(s["y_a"][idx], s["p_a"][idx])
+                                  - ap_fast(s["y_b"][idx], s["p_b"][idx]))
+                    rep_rk.append(r_at_k(s["y_a"][idx], s["p_a"][idx])
+                                  - r_at_k(s["y_b"][idx], s["p_b"][idx]))
+                if rep_ap:
+                    daps.append(float(np.mean(rep_ap)))
+                    drs.append(float(np.mean(rep_rk)))
             daps = np.array(daps)
             drs = np.array(drs)
-            seed_rows = [r for r in rows if r["origin"] == origin and r["arm"] == arm and r["baseline"] == base and "seed" in r]
-            seed_vals = np.array([r["d_ap"] for r in seed_rows])
-            seed_rk = np.array([r["d_rk"] for r in seed_rows])
             rows.append(dict(
                 origin=origin, arm=arm, baseline=base, seed=-1,
-                d_ap=float(ap_fast(j["y_a"].values, j["p_a"].values) - ap_fast(j["y_b"].values, j["p_b"].values)),
+                d_ap=float(np.mean(seed_vals)),
                 d_ap_lo=float(np.percentile(daps, 2.5)),
                 d_ap_hi=float(np.percentile(daps, 97.5)),
-                d_rk=float(r_at_k(j["y_a"].values, j["p_a"].values) - r_at_k(j["y_b"].values, j["p_b"].values)),
+                d_rk=float(np.mean(seed_rk)),
                 d_rk_lo=float(np.percentile(drs, 2.5)),
                 d_rk_hi=float(np.percentile(drs, 97.5)),
                 seed_min=float(np.min(seed_vals)),
@@ -94,10 +94,10 @@ def main():
             ))
             print(f"{origin} {arm} - {base}: {np.mean(seed_vals):+.4f} "
                   f"[{np.percentile(daps,2.5):+.4f},{np.percentile(daps,97.5):+.4f}] "
-                  f"seed range [{np.min(seed_vals):+.4f},{np.max(seed_vals):+.4f}]", flush=True)
+                  f"seed [{np.min(seed_vals):+.4f},{np.max(seed_vals):+.4f}]", flush=True)
     out = pd.DataFrame(rows)
     out.to_csv(RESULTS / "exp1_synthetic_v2_bootstrap.csv", index=False)
-    print(out[out.seed == -1].round(4).to_string(index=False))
+    print(out.round(4).to_string(index=False))
 
 
 if __name__ == "__main__":

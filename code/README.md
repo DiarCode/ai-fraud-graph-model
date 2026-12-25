@@ -21,6 +21,7 @@ revision/
   config.py                  paths and protocol constants
   common.py                  Elliptic loader, GAE, Procrustes, heads, metrics
   synth_features.py          corrected synthetic features and graph block
+  test_append_future_v2.py   corrected append-future gate
   elliptic_features.py       label-free Elliptic structural features + coverage gate
   exp1_elliptic_v2.py        corrected Elliptic utility (6 arms, 3 seeds)
   exp1_synthetic_v2.py       corrected synthetic utility (5 arms, 3 seeds)
@@ -33,6 +34,7 @@ revision/
   verify_revision.py         deterministic checks over the result files
   results/                   corrected result CSVs and score files
   figures/                   revised figure scripts and PDFs
+  legacy/                    original PaySim and AMLworld scripts for provenance
   decisions.tsv              audit trail
   requirements.txt
   run_all.sh
@@ -67,7 +69,7 @@ cd revision
 bash run_all.sh
 ```
 
-The full sequence takes roughly one to two hours on the reference machine. The synthetic utility and PaySim sensitivity dominate. For a smoke test, run:
+The full sequence takes roughly one to two hours on the reference machine. The synthetic utility and the two-level bootstrap dominate. The optional PaySim sensitivity is commented out because it is not used in the paper. For a smoke test, run:
 
 ```
 uv run --with pandas --with numpy python3 verify_revision.py

@@ -46,6 +46,11 @@
       "detail": "frauds=8213"
     },
     {
+      "check": "append_future_gate",
+      "pass": true,
+      "detail": "event features compared: 333,723 rows x 20 cols | max abs diff: 0 | identical: True | graph nodes compared: 35,016 | max graph diff: 0 | identical: True | GATE A: PASS | "
+    },
+    {
       "check": "elliptic_matured_coverage_zero",
       "pass": true,
       "detail": "nodes with matured labelled neighbour=0"
@@ -133,7 +138,7 @@
     {
       "check": "bootstrap_resample_count",
       "pass": true,
-      "detail": "min reps=1000"
+      "detail": "min reps=200"
     },
     {
       "check": "bootstrap_seed_mean_in_range",
@@ -267,7 +272,7 @@
       "detail": "rows=24"
     }
   ],
-  "n_checks": 45,
+  "n_checks": 46,
   "n_failed": 0,
   "failed": []
 }

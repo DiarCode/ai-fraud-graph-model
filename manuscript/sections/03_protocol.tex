@@ -2,7 +2,7 @@
 \section{Point-in-Time Evaluation Protocol}
 \label{sec:protocol}
 
-This section fixes the temporal, labelling, and statistical conventions used in Sections~\ref{sec:methods} and~\ref{sec:experiments}. Its purpose is to ensure that every reported number is a function of information available at its decision time. The protocol has two test units. The utility map uses a future test window after each origin. The refresh experiments use a pending cohort of recent records whose labels have not matured. Both units exclude test labels from training. The pending cohort is the stricter test because the records are already in the graph.
+This section fixes the temporal, labelling, and statistical conventions used in Sections~\ref{sec:methods} and~\ref{sec:experiments}. Its purpose is to define the information set for each experiment and to make every reported number a function of that set. Where the available data fall short of the ideal, the paper says so. The protocol has two test units. The utility map uses a future test window after each origin. The refresh experiments use a pending cohort of recent records whose labels have not matured. Both units exclude test labels from training. The pending cohort is the stricter test because the records are already in the graph.
 
 \subsection{Records, entities, and two clocks}
 
@@ -46,7 +46,7 @@ with ties broken by record identifier. Every feature vector is $x_i=\phi(r_i,\ma
 \quad\text{for all } i \text{ with } t_i<\tau.
 \label{eq:append-invariance}
 \end{equation}
-Equation~\eqref{eq:append-invariance} is tested directly on the synthetic pipeline. Features are built on data truncated at a cutoff and again on the full data, and the two matrices are compared on rows before the cutoff. The test is a gate: one differing cell fails the pipeline. On the synthetic data the comparison covered 333,723 rows and 20 event features, plus 35,016 graph nodes and three graph statistics, with a maximum absolute difference of zero. Figure~\ref{fig:protocol} summarises the protocol.
+Equation~\eqref{eq:append-invariance} is tested directly on the synthetic pipeline. Features are built on data truncated at a cutoff and again on the full data, and the two matrices are compared on rows before the cutoff. The test is a gate: one differing cell fails the pipeline. On the synthetic data the comparison covered 333,723 rows and 20 event features, plus 35,016 graph nodes and four graph statistics, with a maximum absolute difference of zero. Figure~\ref{fig:protocol} summarises the protocol.
 
 \begin{figure}[t]
 \centering
@@ -65,7 +65,27 @@ The utility map uses a temporal split. At origin $o$, the test window is $[o,o+T
 
 The refresh experiments use the pending cohort at $\tau$. The frozen pipeline is trained at $\tau-5$: its encoder is fitted on edges at or before $\tau-5$, and its head on labels matured by $\tau-5$. The updated pipeline is fitted at $\tau$: its encoder on edges at or before $\tau$, and its head on labels matured by $\tau$. The test cohort is $\mathcal{P}_{\tau}$ with $\Delta=2$. Procrustes anchors are drawn from records at or before $\tau-2$, so the alignment does not use the pending cohort. An entity-disjoint split assigns entities rather than records to sides. It is not used here, because the refresh question is about the same accounts over time, not cold-start performance.
 
-Elliptic contains unlabelled nodes, excluded from training and from every metric, consistent with the pending rule. Metrics are therefore computed on the labelled subset, which is not a random sample of the graph. The synthetic data carry no unlabelled records, and AMLworld labels every transaction.
+Elliptic contains unlabelled nodes, excluded from training and from every metric, consistent with the pending rule. Metrics are therefore computed on the labelled subset, which is not a random sample of the graph. The synthetic data carry no unlabelled records, and AMLworld labels every transaction. Table~\ref{tab:info-sets} lists the information set of each experiment.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Information sets. ``Excluded'' means the test labels do not enter any deployable training set. The oracle is the only row that uses pending labels. The Elliptic refresh encoder uses the full published feature set; the feature-construction caveat is stated in Section~\ref{sec:limitations}.}
+\label{tab:info-sets}
+\begin{tabular}{@{}p{0.23\linewidth}p{0.18\linewidth}p{0.14\linewidth}p{0.19\linewidth}p{0.18\linewidth}@{}}
+\toprule
+Experiment & Training labels & Test labels & Graph edges & Test unit \\
+\midrule
+Synthetic utility and leakage & $a_i\le o$ & excluded & snapshot at $o$ & future window \\
+Elliptic utility & $t_i\le t_0-2$ & excluded & per-node, $\le t_i$ & future window \\
+PaySim and AMLworld & matured by origin & excluded & $\le$ origin & future window \\
+Elliptic refresh, frozen & $a_i\le \tau-5$ & excluded & $G_{\tau-5}$ & pending cohort \\
+Elliptic refresh, updated & $a_i\le \tau$ & excluded & $G_\tau$ & pending cohort \\
+Instant-label oracle & $a_i\le \tau+5$ & included by design & $G_\tau$ & pending cohort \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Metrics}
 
@@ -127,6 +147,6 @@ The protocol does not establish that a simulated delay equals a production delay
 
 All arm comparisons are paired on the same scored records. For arms $A$ and $B$, the estimand is $\Delta=\mathrm{AP}_A(T)-\mathrm{AP}_B(T)$ on the shared test set, and analogously for $\mathrm{R}_q$ and $\mathrm{P}_q$. Pairing removes variation from test composition; every arm is scored on an identical row set.
 
-Uncertainty for transaction streams is estimated with a paired moving-block bootstrap. Consecutive observed days in the test window are grouped into blocks of length $L=7$. Blocks are drawn with replacement $B=1{,}000$ times for the synthetic stream and $B=200$ times for PaySim, whose 48-step test windows contain only two 24-step blocks per origin. A draw concatenates the row indices of every selected block, so a block drawn twice contributes its rows twice. Both arms are recomputed on the pooled resample after joining by record identifier. The reported interval is the 2.5th to 97.5th percentile of the resampled paired difference. Blocks preserve within-week dependence, and pooling preserves the rank structure that AP depends on. For entity-level estimates with repeated records, entity-cluster resampling draws entities with replacement and carries all their records. When neither scheme has enough units, as in the five-step Elliptic test windows, the paper reports per-origin values and seed ranges where more than one seed was run.
+Uncertainty for transaction streams is estimated with a paired bootstrap. For the synthetic stream, each replicate draws three seeds with replacement and, within each drawn seed, resamples 7-day blocks with replacement; $B=200$. This two-level scheme includes both seed and test-window variation. The point estimate is the mean of the three per-seed paired differences, and the reported interval is the 2.5th to 97.5th percentile of the resampled mean difference. A draw concatenates the row indices of every selected block, so a block drawn twice contributes its rows twice. Both arms are recomputed on the pooled resample after joining by record identifier. PaySim uses a single-seed moving-block bootstrap with $B=200$ and 24-step blocks, because its 48-step test windows contain only two blocks per origin. Blocks preserve within-week dependence, and pooling preserves the rank structure that AP depends on. For entity-level estimates with repeated records, entity-cluster resampling draws entities with replacement and carries all their records. When neither scheme has enough units, as in the five-step Elliptic test windows, the paper reports per-origin values and seed ranges where more than one seed was run.
 
 Encoder seeds are 42, 43, and 44 plus ten times the replication index. The utility map uses three tabular seeds. The compatibility and adaptation experiments use three encoder seeds. Seeds are reported separately and are not averaged without showing the spread \cite{bouthillier2021variance}. The only predeclared margin is $m=0.01$ on recall at the budget, with sensitivity at $0.005$ and $0.02$. A utility claim requires the interval to exclude zero and the point estimate to exceed $m$; a futility claim requires the interval, or the point estimate, below $m$. Compatibility and adaptation contrasts are directional and are not tested for equivalence.

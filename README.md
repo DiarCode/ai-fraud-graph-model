@@ -43,7 +43,7 @@ pdflatex main.tex
 pdflatex main.tex
 ```
 
-The build needs `sn-jnl.cls`, `sn-basic.bst`, `refs.bib`, `tables/`, and `figures/`. The shipped `main.pdf` is 46 pages, 6 figures, 15 tables, 71 references, with no undefined references and no overfull boxes.
+The build needs `sn-jnl.cls`, `sn-basic.bst`, `refs.bib`, `tables/`, and `figures/`. The shipped `main.pdf` is 46 pages, 6 figures, 16 tables, 71 references, with no undefined references and no overfull boxes.
 
 ## Reproduce the experiments
 
@@ -58,7 +58,7 @@ The reference environment is macOS arm64, Python 3.13.11, pandas 3.1.2, numpy 2.
 
 ## Verification
 
-`code/verify_revision.py` runs 45 deterministic checks: dataset counts, the Elliptic coverage gate, degree preservation, label timing, bootstrap multiplicity, metric consistency, and the main result predicates. All 45 pass. The output is `code/results/verification_summary.json`.
+`code/verify_revision.py` runs 46 deterministic checks: dataset counts, the Elliptic coverage gate, the append-future gate, degree preservation, label timing, bootstrap multiplicity, metric consistency, and the main result predicates. All 46 pass. The output is `code/results/verification_summary.json`.
 
 The independent audit's issue registry is `AUDIT_ISSUE_REGISTRY.csv`. `code/RESPONSE_TO_AUDIT.md` maps each audit issue to its revision status.
 

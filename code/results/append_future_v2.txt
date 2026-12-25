@@ -1,0 +1,5 @@
+event features compared: 333,723 rows x 20 cols
+max abs diff: 0 | identical: True
+graph nodes compared: 35,016
+max graph diff: 0 | identical: True
+GATE A: PASS
