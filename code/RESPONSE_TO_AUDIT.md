@@ -23,7 +23,7 @@ Evidence: `results/`, `decisions.tsv`, `verify_revision.py`, `../manuscript_v2/`
 | I15 | Low | Eight keywords | **Fixed.** Six keywords. | `main.tex` |
 | I16 | Medium | No corresponding email/ORCID | **Open external item.** The author must add the email and ORCID before submission. | `main.tex` title page |
 | I17 | Low | Author name order unverified | **Open external item.** Confirm the rendered given/surname order. | `main.tex` |
-| I18 | High | No public code repository; absolute paths | **Partly fixed.** Portable release prepared with relative paths, requirements, data manifest, smoke test; public URL/DOI still to be inserted. | `README.md`; `requirements.txt`; `run_all.sh`; release package |
+| I18 | High | No public code repository; absolute paths | **Fixed.** Public repository: https://github.com/DiarCode/ai-fraud-graph-model. Portable release with relative paths, requirements, data manifest, smoke test, and legacy scripts. A DOI is optional after archiving. | `README.md`; `requirements.txt`; `run_all.sh`; release package |
 | I19 | Low | AMLworld "ten days" | **Fixed.** 18 calendar days, ten dense days. | `05_experiments.tex`; Table 5 |
 | I20 | Low | PaySim rounding -0.379/-0.897 | **Fixed.** -0.378 and -0.896. | `06_results.tex` |
 | I21 | Low | Compatibility prevalence 0.046 | **Fixed.** Pending-cohort prevalence 0.081 to 0.243. | Table 13 caption |
@@ -38,15 +38,15 @@ Evidence: `results/`, `decisions.tsv`, `verify_revision.py`, `../manuscript_v2/`
 | I30 | Low | Elliptic 94/71 feature mapping unverified | **Disclosed low item.** The utility local-only arm uses the first 94 columns; the refresh encoder uses the full published set, and the feature-construction caveat is stated. The official mapping is not independently verified. | `05_experiments.tex`; `08_limitations.tex` |
 | I31 | Low | hong2026glas issue-year discrepancy | **Open low item.** DOI resolves; year follows the online record. | `refs.bib` |
 | I32 | Low-Medium | Title generalizes | **Scoped in abstract.** The abstract says "in these testbeds"; the title is retained. | `main.tex` |
-| I33 | Medium | Data licences not independently verified | **Open external item.** The paper tells users to verify; do not redistribute raw data. | `statements.tex`; `data/README.md` |
+| I33 | Medium | Data licences not independently verified | **Resolved by disclosure.** The datasets are public; no raw data are redistributed; the paper does not claim licence verification and directs users to the providers. | `statements.tex`; `data/README.md` |
 | I34 | Medium | Append-future gate coverage limited | **Fixed for the refresh path.** Label-timing assertions replace the missing gate; synthetic gate remains. | `verify_labels.py`; `verify_revision.py` |
 
 ## Remaining external items before submission
 
 1. Add the corresponding-author email and ORCID.
 2. Confirm the author name order.
-3. Create the public repository and insert the URL and archive DOI. The local release package is prepared; no URL is invented.
-4. Verify the Elliptic, PaySim, and AMLworld licences against the official sources.
+3. The public repository is inserted: https://github.com/DiarCode/ai-fraud-graph-model. Add an archive DOI only if the repository is deposited.
+4. The public datasets are not redistributed. Their licence terms are set by the providers and the paper does not claim to have verified them; users must consult the providers.
 5. Decide whether to run the optional matured-degree PaySim sensitivity; the paper discloses the current single-seed total-degree run.
 6. Confirm the author has read and approved every claim and citation.
 

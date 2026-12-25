@@ -1,39 +1,143 @@
-# Graph refresh revision release
+# Graph Refresh Is Not the Lever
 
-**Paper.** *Graph Refresh Is Not the Lever: Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection.*
-**Author.** Zhappasbai Parasat, School of Artificial Intelligence and Data Science, Astana IT University.
-**Revision date.** 2026-12-25.
-**Status.** Corrected manuscript built and verified. Independent verification returned READY FOR SUBMISSION modulo the external metadata items below. The artifact is ready for a public repository; the URL and archive DOI must be inserted before submission.
+**Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection**
 
-## What this release contains
+[Zhappasbai Parasat](https://github.com/DiarCode/ai-fraud-graph-model), School of Artificial Intelligence and Data Science, Astana IT University
+
+This repository is the reproducible artifact for a point-in-time study of graph utility, decision compatibility, and head-first adaptation in financial fraud detection. It contains the corrected pipeline, every result table used in the manuscript, the six figures, and the deterministic verification checks.
+
+**Paper:** [`manuscript/main.pdf`](manuscript/main.pdf)
+**Repository:** https://github.com/DiarCode/ai-fraud-graph-model
+**Status:** Corrected and verified. Prepared for journal submission. The corresponding-author email and ORCID will be added at submission.
+
+---
+
+## What the paper finds
+
+The study separates event time from label availability, builds features from causal prefixes, and evaluates recent pending transactions whose labels arrive late.
+
+| Result | Evidence |
+|---|---|
+| Label-derived account fields add **0.0885 AP** (8.9 points) on the synthetic testbed. Full-period aggregates add **-0.0002 AP**. | Table 8, `tables/tab_leakage.tex` |
+| Synthetic graph statistics do not beat the tabular baseline. The graph-minus-history interval excludes zero at 2023-Q3 with the graph below history; the later origins include zero. Degree adds nothing. | Table 10, `results/exp1_synthetic_v2_bootstrap.csv` |
+| Every Elliptic edge is same-step. Under a two-step delay no neighbour label is matured, so neighbour-label statistics are unavailable. A label-free structural block adds **0.0156 AP** on the mean, positive in 8 of 15 seed-origin cells and concentrated at one unstable origin. A degree-preserving rewiring matches the observed graph. | Table 11, `results/exp1_elliptic_v2_results.csv` |
+| PaySim: history gains **0.492 AP** over raw in the pooled contrast; degree alone is within 0.003 AP of history and adds nothing; the full graph arm is 0.645 AP below history on the mean. | Table 12, `results/exp1_paysim_*.csv` |
+| A dot-product graph autoencoder preserves edge reconstruction at **0.96 to 0.98** while a point-in-time refresh collapses AP from **0.551 to 0.201** and alert retention from **1.000 to 0.075**. Orthogonal rotation reproduces the drift; Procrustes removes it. | Tables 14 and 15, `results/exp2_compat_elliptic_v2_results.csv` |
+| On the pending cohort, a classifier-head update beats frozen in **14 of 15** cells, by a mean of **0.110 AP**, at zero encoder compute. Full retraining beats frozen in 10 of 15 cells but remains **0.049 AP** below the head update on the mean. Encoder refresh modes are below frozen. | Table 15, `results/exp3_adapt_elliptic_v2_results.csv` |
+
+The paper is a Q2 empirical study. It does not introduce a new graph architecture, a new point-in-time protocol, or a new compatibility theory. Its contributions are the pending-cohort interface test, the cross-testbed conditional utility map, the label-free Elliptic diagnostic, and the matched-information head-versus-encoder comparison.
+
+---
+
+## Repository structure
 
 ```
-release/
-  manuscript/        revised manuscript source, PDF, tables, figures, refs
-  code/              corrected experiments, results, decision trail, checks
-  AUDIT_ISSUE_REGISTRY_ORIGINAL.csv  original audit findings; disposition in code/RESPONSE_TO_AUDIT.md
+.
+├── manuscript/
+│   ├── main.pdf                 compiled manuscript, 46 pages
+│   ├── main.tex                 master file
+│   ├── sections/                ten section files
+│   ├── tables/                  generated LaTeX table bodies
+│   ├── figures/                 six PDF figures
+│   └── refs.bib                 71 verified references
+├── code/
+│   ├── config.py                paths and protocol constants
+│   ├── common.py                Elliptic loader, GAE, Procrustes, heads, metrics
+│   ├── synth_features.py        corrected synthetic features
+│   ├── elliptic_features.py     label-free Elliptic structural features
+│   ├── test_append_future_v2.py append-future gate
+│   ├── exp1_elliptic_v2.py      corrected Elliptic utility
+│   ├── exp1_synthetic_v2.py     corrected synthetic utility
+│   ├── exp2_leakage_v2.py       leakage decomposition
+│   ├── bootstrap_v2.py          two-level seed-and-block bootstrap
+│   ├── exp2_compat_synthetic_v2.py
+│   ├── exp2_exp3_elliptic_v2.py point-in-time compatibility and adaptation
+│   ├── exp4_calibration_v2.py   calibration and cost
+│   ├── make_tables.py           generates every manuscript table
+│   ├── make_figures.py          generates every manuscript figure
+│   ├── verify_revision.py       46 deterministic checks
+│   ├── results/                 result CSVs, scores, verification summary
+│   ├── legacy/                  original PaySim and AMLworld scripts
+│   ├── data/                    data manifest and public sources
+│   ├── decisions.tsv            decision trail
+│   └── run_all.sh
+├── CITATION.cff
+├── LICENSE                      MIT for the code
+└── AUDIT_ISSUE_REGISTRY_ORIGINAL.csv
 ```
 
-The audited original is not included. The original audit registry is `AUDIT_ISSUE_REGISTRY_ORIGINAL.csv`; the disposition map is `code/RESPONSE_TO_AUDIT.md`.
+`AUDIT_ISSUE_REGISTRY_ORIGINAL.csv` is the original independent audit. `code/RESPONSE_TO_AUDIT.md` maps every issue to its revision status.
 
-## The corrected study in one page
+---
 
-The revision fixes the four code-level failures found by the audit.
+## Quick start
 
-1. **Elliptic.** Every edge in the Elliptic transaction graph connects two nodes in the same time step. Under a two-step label delay, no neighbour label is matured. The old neighbour-label rates were identically zero. The revision records the zero coverage and tests a label-free structural block (degree, PageRank, clustering, k-core) with a degree-preserving, time-respecting rewiring. The result is a small, origin-concentrated structural effect, not a topology gain.
-2. **Adaptation.** The old classifier-only and full-retrain heads were trained on labels matured at the end of the test window, including test-window labels. The revision uses a decision time `tau`, a frozen pipeline at `tau - 5`, an updated pipeline at `tau`, and the pending cohort `tau - 2 < t <= tau` as the test set. No test label enters any deployable training set.
-3. **Bootstrap.** The old synthetic moving-block bootstrap collapsed duplicate block draws through `isin`. The revision resamples block row indices with replacement, so a block drawn twice contributes its rows twice.
-4. **Synthetic compatibility.** The old encoder and head used label-derived account features. The revision removes them and standardizes the remaining features. The synthetic check is secondary; the Elliptic compatibility test is primary.
+### Requirements
 
-The corrected results are:
+Python 3.13 or newer. The reference environment is macOS arm64:
 
-- Label-derived account fields add 0.0885 AP on the synthetic testbed; full-period aggregates add about zero.
-- Synthetic graph statistics do not beat the tabular baseline. Graph-minus-history point estimates are between +0.0007 and -0.0024 AP; the 2023-Q3 interval excludes zero with the graph below history, and the later origins include zero. Degree adds nothing over history.
-- Elliptic label-free structural features add 0.0156 AP on the mean, positive in 8 of 15 seed-origin cells and concentrated at one origin with an unstable baseline. A degree-preserving rewiring matches the observed graph.
-- A dot-product graph autoencoder preserves edge reconstruction at 0.96 to 0.98 while a naive point-in-time refresh lowers AP from 0.551 to 0.201 and alert retention from 1.000 to 0.075. An orthogonal rotation reproduces the drift; Procrustes removes it.
-- On the pending cohort, a classifier-head update beats frozen in 14 of 15 cells, by a mean of 0.110 AP, at zero encoder compute. Full retraining beats frozen in 10 of 15 cells but remains 0.049 AP below the head update on the mean. Encoder refresh modes are below frozen.
+```
+pandas 3.1.2
+numpy 2.5.5
+scikit-learn 1.10.0
+lightgbm 4.7.0
+torch 2.16.0 (MPS or CPU)
+networkx 3.7
+scipy 1.18.1
+matplotlib 3.11.2
+```
 
-## Build the manuscript
+Install with `pip install -r code/requirements.txt` or run through `uv`.
+
+### Data
+
+Raw data are **not** included in this repository. The pipeline reads the public datasets from a local data root:
+
+```
+export PIT_DATA_ROOT=/path/to/data
+```
+
+The expected layout and public sources are in [`code/data/README.md`](code/data/README.md).
+
+| Dataset | Role | Public source |
+|---|---|---|
+| Synthetic 1M | Controlled testbed and leakage audit | Project-provided simulation; not redistributed |
+| Elliptic | Real Bitcoin AML graph | Original: https://www.elliptic.co/ ; mirror used: https://huggingface.co/datasets/yhoma/elliptic-bitcoin-dataset |
+| PaySim | Cold-start mobile-money stress test | https://www.kaggle.com/datasets/mtalaltariq/paysim-data |
+| AMLworld HI-Small | AML pilot, inconclusive | Original: https://github.com/IBM/AML-Data ; mirror used: https://huggingface.co/datasets/OsamaMIT/IBM-AML-HI |
+
+The authors did not independently verify the licence terms of the public datasets and do not redistribute the raw data. Users must consult the original providers. The MIT licence in this repository covers the code only; it does not cover the datasets or the manuscript text.
+
+### Reproduce
+
+```
+cd code
+export PIT_DATA_ROOT=/path/to/data
+bash run_all.sh
+```
+
+The full sequence takes roughly one to two hours on the reference machine. The synthetic utility and the two-level bootstrap dominate. The optional PaySim matured-degree sensitivity is commented out because it is not used in the paper.
+
+A fast check after the result files exist:
+
+```
+cd code
+uv run --with pandas --with numpy python3 verify_revision.py
+```
+
+### Verify
+
+`verify_revision.py` runs **46 deterministic checks**: dataset counts, the append-future gate, Elliptic coverage, degree preservation, label timing, bootstrap multiplicity, metric consistency, and the main result predicates. All 46 pass. The output is `code/results/verification_summary.json`.
+
+The append-future gate covers 333,723 rows and 20 event features, plus 35,016 graph nodes and four graph statistics, with maximum absolute difference zero.
+
+---
+
+## Manuscript
+
+The compiled paper is [`manuscript/main.pdf`](manuscript/main.pdf). It has 46 pages, 6 figures, 16 tables, 71 references, a 250-word abstract, and 6 keywords. The build has no undefined references and no overfull boxes.
+
+To rebuild:
 
 ```
 cd manuscript
@@ -43,32 +147,54 @@ pdflatex main.tex
 pdflatex main.tex
 ```
 
-The build needs `sn-jnl.cls`, `sn-basic.bst`, `refs.bib`, `tables/`, and `figures/`. The shipped `main.pdf` is 46 pages, 6 figures, 16 tables, 71 references, with no undefined references and no overfull boxes.
+---
 
-## Reproduce the experiments
+## Data and licensing
 
-```
-cd code
-bash run_all.sh
-```
+This project uses public research data. It does not redistribute raw data.
 
-The scripts read the project data through `config.py`. Set `PIT_DATA_ROOT` to the folder containing `code_and_dataset/` and `analysis/impl/data/`. Raw data are not redistributed. See `code/data/README.md`.
+- **Elliptic** is the Bitcoin transaction graph of Weber et al. (KDD 2019 workshop). The local copy came from a public mirror. The original distribution terms were not independently verified.
+- **PaySim** is the mobile-money simulator of Lopez-Rojas et al. (EMSS 2016). A public copy is available at the Kaggle link above. The local file has 6,362,620 rows, 8,213 frauds, and 743 steps.
+- **AMLworld HI-Small** is the IBM synthetic AML corpus of Altman et al. (NeurIPS 2023). The original is available from the IBM AML-Data repository.
+- **Synthetic 1M** is a project-provided simulator with an undocumented generator. It is treated as a simulation, not as real customer data, and is not redistributed.
 
-The reference environment is macOS arm64, Python 3.13.11, pandas 3.1.2, numpy 2.5.5, scikit-learn 1.10.0, LightGBM 4.7.0, PyTorch 2.16.0 (MPS), networkx 3.7, scipy 1.18.1, matplotlib 3.11.2.
+No licence is claimed for the datasets. Users must comply with the terms set by the original providers. The repository contains code, configurations, derived splits, and result tables only.
 
-## Verification
+---
 
-`code/verify_revision.py` runs 46 deterministic checks: dataset counts, the Elliptic coverage gate, the append-future gate, degree preservation, label timing, bootstrap multiplicity, metric consistency, and the main result predicates. All 46 pass. The output is `code/results/verification_summary.json`.
+## Citation
 
-The original audit registry is `AUDIT_ISSUE_REGISTRY_ORIGINAL.csv`. `code/RESPONSE_TO_AUDIT.md` maps each audit issue to its revision status.
+The citation metadata is in [`CITATION.cff`](CITATION.cff). If you use the code or results, cite the manuscript:
 
-## Before submission
+> Zhappasbai Parasat. *Graph Refresh Is Not the Lever: Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection.* Manuscript prepared for submission, 2026.
 
-1. Add the corresponding-author email and ORCID.
-2. Confirm the author name order.
-3. Create the public repository and insert its URL and archive DOI in the Code Availability statement.
-4. Verify the Elliptic, PaySim, and AMLworld licences against the official sources.
-5. Decide whether to run the optional matured-degree PaySim sensitivity. The paper discloses the current single-seed total-degree run.
-6. Have the human author read and approve every claim and citation.
+A DOI can be added after the repository is archived.
 
-No public URL has been invented. The local artifact is complete; the remote is the remaining external step.
+---
+
+## Licence
+
+The code in this repository is released under the MIT License. See [`LICENSE`](LICENSE). The MIT License does not apply to the datasets or to the manuscript text and figures, which remain subject to their own terms and the journal's policy.
+
+---
+
+## Contact
+
+Corresponding-author email and ORCID will be added at submission. For questions about the artifact, open an issue in this repository.
+
+---
+
+## Limitations
+
+- The Elliptic refresh encoder uses the full published feature set. The paper states that this inherits the dataset's opaque feature-construction caveat; the refresh contrasts test the decision interface, not a point-in-time utility claim.
+- The Elliptic utility test is label-free. It does not test neighbour-label propagation, because the same-step edgelist and the two-step delay leave no matured neighbour label.
+- The PaySim main table uses one seed and the total-degree graph denominator. The paper discloses this and treats the no-gain conclusion as conservative. The optional matured-degree sensitivity is available but not part of the paper's claims.
+- The synthetic compatibility check is near the account base rate; the Elliptic compatibility test is the primary demonstration.
+- The pending cohort is recent, not a future cold-start set.
+- The reliability gate is a post-hoc threshold analysis, not a validated controller.
+
+---
+
+## Acknowledgements
+
+The author thanks the maintainers of the public datasets and the open-source software used in this study.

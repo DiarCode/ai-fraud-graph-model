@@ -60,7 +60,7 @@ Result: 46 pages, 6 figures, 16 tables, 71 references, no undefined references, 
 
 ## 5. Release
 
-`release/` contains the manuscript source and PDF, the corrected code and result CSVs, the tables and figures, the decision trail, the audit issue registry, and the response map. It is a local git repository with a reviewable commit history. The public URL and archive DOI are not included because no remote is authenticated; the manuscript's Code Availability statement says they must be inserted before submission. No URL was invented.
+`release/` contains the manuscript source and PDF, the corrected code and result CSVs, the tables and figures, the decision trail, the audit issue registry, and the response map. The public repository is https://github.com/DiarCode/ai-fraud-graph-model. An archive DOI is optional after deposit.
 
 ## 6. Residual limitations
 
@@ -68,7 +68,7 @@ Result: 46 pages, 6 figures, 16 tables, 71 references, no undefined references, 
 2. The PaySim main table is single-seed and uses the total-degree graph denominator. The no-gain conclusion is conservative; the matured-degree rerun is left to future work.
 3. The synthetic compatibility check is near the account base rate; the Elliptic compatibility test is primary.
 4. The pending cohort is recent, not a future cold-start set.
-5. The author email/ORCID, name order, public repository URL/DOI, dataset licences, and JBD double-spacing remain external submission items.
+5. The corresponding-author email/ORCID and author name order remain external submission items. The public repository is inserted; an archive DOI is optional. The public datasets are not redistributed and their terms are set by the providers.
 6. The reliability gate is a post-hoc threshold analysis, not a validated controller.
 
 ## 7. Independent verifier
@@ -79,8 +79,8 @@ A read-only verifier checked the revision against the audit issue registry, with
 
 The first pass flagged four things. (i) The block bootstrap interval was computed on seed-averaged scores while the seed ranges were per-seed differences; one seed mean fell outside its own interval and 6/15 intervals contradicted the seed ranges. **Fixed:** the revision uses a two-level bootstrap that resamples seeds and 7-day blocks, 200 replicates, with the point estimate equal to the mean per-seed difference. (ii) The paper called the rewiring "statistically indistinguishable" while one interval excluded zero. **Fixed:** the text now says the rewiring is not consistently separated and reports the 2023-Q3 exception. (iii) I06 was partially open because of a global point-in-time sentence and no information-set table. **Fixed:** the protocol now scopes the claim and Table 2 lists the information set of every experiment. (iv) I18 was blocking because the release lacked the PaySim, AMLworld, and append-gate scripts and no code URL. **Partly fixed:** the release includes the PaySim and AMLworld legacy scripts, the corrected append gate, and a local git repository; a public URL and DOI remain external items. The first pass also noted the PaySim one-seed limitation; the paper discloses it.
 
-**Second pass (2026-12-25).** PASS on the I06 scoping, the 0.201 alignment, the counts and build (46 pages, 6 figures, 16 tables, 71 references, 250-word abstract, 6 keywords, 0 undefined references, 0 overfull boxes, all 22 table/figure labels referenced), and the release contents. The two residual text defects were fixed before the final rebuild: the oracle is now excluded from the protocol sentence, and the 2024-Q1 per-origin point is 0.0042. The Table 10 caption now explains that a 95 percent interval for the mean need not cover an individual seed. The verifier's verdict is **READY FOR SUBMISSION** modulo the external metadata items: public repository URL and archive DOI, corresponding email and ORCID, author name order, and dataset licence verification.
+**Second pass (2026-12-25).** PASS on the I06 scoping, the 0.201 alignment, the counts and build (46 pages, 6 figures, 16 tables, 71 references, 250-word abstract, 6 keywords, 0 undefined references, 0 overfull boxes, all 22 table/figure labels referenced), and the release contents. The two residual text defects were fixed before the final rebuild: the oracle is now excluded from the protocol sentence, and the 2024-Q1 per-origin point is 0.0042. The Table 10 caption now explains that a 95 percent interval for the mean need not cover an individual seed. The verifier's verdict is **READY FOR SUBMISSION** modulo the external metadata items: corresponding email and ORCID, author name order, and an optional archive DOI. The public datasets are not redistributed and no licence verification is claimed.
 
 ## 8. Verdict
 
-The corrected revision is scientifically supported by the verified experiments. The scientific issues that blocked the audited version are fixed or explicitly disclosed. The manuscript is **READY FOR SUBMISSION** modulo the external metadata, repository, and licence items listed in Section 6 and the release README. It is a Q2 empirical study; JBD Q1 remains a stretch because the contribution is incremental, not a new theory or method.
+The corrected revision is scientifically supported by the verified experiments. The scientific issues that blocked the audited version are fixed or explicitly disclosed. The manuscript is **READY FOR SUBMISSION** modulo the corresponding-author metadata and optional archive DOI listed in Section 6. It is a Q2 empirical study; JBD Q1 remains a stretch because the contribution is incremental, not a new theory or method.

@@ -8,4 +8,7 @@ authors:
 date-released: "2026-12-25"
 version: "1.0.0"
 type: software
+repository-code: "https://github.com/DiarCode/ai-fraud-graph-model"
+url: "https://github.com/DiarCode/ai-fraud-graph-model"
+license: MIT
 abstract: "Corrected experiments, result tables, figures, and verification checks for a point-in-time study of graph utility, decision compatibility, and head-first adaptation under delayed fraud labels."
