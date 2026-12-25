@@ -28,7 +28,7 @@ The revision fixes the four code-level failures found by the audit.
 The corrected results are:
 
 - Label-derived account fields add 0.0885 AP on the synthetic testbed; full-period aggregates add about zero.
-- Synthetic graph statistics do not beat the tabular baseline. Graph-minus-history point estimates are between +0.0007 and -0.0024 AP, and the paired intervals include zero. Degree adds nothing over history.
+- Synthetic graph statistics do not beat the tabular baseline. Graph-minus-history point estimates are between +0.0007 and -0.0024 AP; the 2023-Q3 interval excludes zero with the graph below history, and the later origins include zero. Degree adds nothing over history.
 - Elliptic label-free structural features add 0.0156 AP on the mean, positive in 8 of 15 seed-origin cells and concentrated at one origin with an unstable baseline. A degree-preserving rewiring matches the observed graph.
 - A dot-product graph autoencoder preserves edge reconstruction at 0.96 to 0.98 while a naive point-in-time refresh lowers AP from 0.551 to 0.202 and alert retention from 1.000 to 0.075. An orthogonal rotation reproduces the drift; Procrustes removes it.
 - On the pending cohort, a classifier-head update beats frozen in 14 of 15 cells, by a mean of 0.110 AP, at zero encoder compute. Full retraining beats frozen in 10 of 15 cells but remains 0.049 AP below the head update on the mean. Encoder refresh modes are below frozen.
