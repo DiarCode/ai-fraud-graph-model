@@ -2,7 +2,7 @@
 
 **Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection**
 
-[Zhappasbai Parasat](https://github.com/DiarCode/ai-fraud-graph-model), School of Artificial Intelligence and Data Science, Astana IT University
+Zhappasbai Parasat, School of Artificial Intelligence and Data Science, Astana IT University
 
 This repository is the reproducible artifact for a point-in-time study of graph utility, decision compatibility, and head-first adaptation in financial fraud detection. It contains the corrected pipeline, every result table used in the manuscript, the six figures, and the deterministic verification checks.
 
