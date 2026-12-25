@@ -2,7 +2,7 @@
 
 **Title.** Graph Refresh Is Not the Lever: Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection.
 **Revision date.** 2026-12-25.
-**Status.** Corrected build for submission after the independent audit in `../AUDIT_2026-12-24/`. The audited original remains in `../manuscript/`; this folder is the revised manuscript.
+**Status.** Corrected build after the independent audit in `../AUDIT_2026-12-24/`, with 46 deterministic checks passing and an independent verifier verdict of READY FOR SUBMISSION modulo the external metadata items. The audited original remains in `../manuscript/`; this folder is the revised manuscript.
 
 ## What changed
 

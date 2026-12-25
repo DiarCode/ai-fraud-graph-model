@@ -3,7 +3,7 @@
 **Paper.** *Graph Refresh Is Not the Lever: Point-in-Time Utility and Decision Compatibility of Graph Adaptation for Fraud Detection.*
 **Author.** Zhappasbai Parasat, School of Artificial Intelligence and Data Science, Astana IT University.
 **Revision date.** 2026-12-25.
-**Status.** Corrected manuscript built and verified. The artifact is ready for a public repository; the URL and archive DOI must be inserted before submission.
+**Status.** Corrected manuscript built and verified. Independent verification returned READY FOR SUBMISSION modulo the external metadata items below. The artifact is ready for a public repository; the URL and archive DOI must be inserted before submission.
 
 ## What this release contains
 

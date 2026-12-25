@@ -17,7 +17,7 @@ This folder implements the fixes from the independent audit. The original audit 
 ## Layout
 
 ```
-code/
+revision/
   config.py                  paths and protocol constants
   common.py                  Elliptic loader, GAE, Procrustes, heads, metrics
   synth_features.py          corrected synthetic features and graph block
@@ -65,7 +65,7 @@ Install with `pip install -r requirements.txt` or use `uv run --with ...`.
 ## Run
 
 ```
-cd code
+cd revision
 bash run_all.sh
 ```
 
